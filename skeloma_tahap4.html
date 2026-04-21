@@ -1,0 +1,3114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petualangan SKELOMA</title>
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #1a0e05;
+  color: #f5e6c8;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+:root {
+  --brown-dark: #2d1a0a;
+  --brown-mid: #5c3317;
+  --brown-light: #8b5e3c;
+  --brown-tan: #c8a06e;
+  --cream: #f5e6c8;
+  --cream-dark: #e0c898;
+  --green-dark: #1e3d1a;
+  --green-mid: #2d5a26;
+  --green-light: #4a8a3e;
+  --green-bright: #6abf5e;
+  --gold: #f0b429;
+  --gold-dark: #c8860a;
+  --wood-gradient: linear-gradient(180deg, #8b5e3c 0%, #5c3317 40%, #4a2810 100%);
+}
+
+.screen {
+  display: none;
+  min-height: 100vh;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+}
+.screen.active { display: flex; }
+
+.forest-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 20% 0%, #2d5a26 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 0%, #1e3d1a 0%, transparent 40%),
+    linear-gradient(180deg, #0d2010 0%, #1a0e05 50%, #0a0603 100%);
+}
+.forest-bg::before {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 35%;
+  background: linear-gradient(180deg, transparent, #0a0603);
+}
+
+.leaf {
+  position: fixed;
+  background: #3a7a30;
+  border-radius: 50% 0 50% 0;
+  opacity: 0.3;
+  animation: floatLeaf linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+@keyframes floatLeaf {
+  0%   { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+  10%  { opacity: 0.3; }
+  90%  { opacity: 0.2; }
+  100% { transform: translateY(110vh) rotate(360deg) translateX(60px); opacity: 0; }
+}
+
+.wood-panel {
+  background: var(--wood-gradient);
+  border: 3px solid #c8a06e;
+  border-radius: 12px;
+  box-shadow: 0 4px 0 #2a1508, 0 8px 20px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1);
+  position: relative;
+}
+.wood-panel::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 9px;
+  background: repeating-linear-gradient(180deg, transparent 0px, transparent 8px, rgba(0,0,0,0.05) 8px, rgba(0,0,0,0.05) 9px);
+  pointer-events: none;
+}
+
+.title-banner {
+  text-align: center;
+  padding: 12px 24px;
+  margin: 0 16px;
+}
+.title-banner h1 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.8rem, 7vw, 2.6rem);
+  color: var(--gold);
+  text-shadow: 2px 2px 0 #5c3317, 0 0 20px rgba(240,180,41,0.4);
+  line-height: 1.1;
+}
+.title-banner .subtitle {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--cream-dark);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+.wood-panel .nail {
+  position: absolute;
+  width: 10px; height: 10px;
+  background: radial-gradient(circle at 35% 35%, #d4d4d4, #888);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+}
+.nail.tl { top: 8px; left: 10px; }
+.nail.tr { top: 8px; right: 10px; }
+.nail.bl { bottom: 8px; left: 10px; }
+.nail.br { bottom: 8px; right: 10px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-weight: 800;
+  font-size: 1rem;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+  position: relative;
+  text-decoration: none;
+  padding: 12px 24px;
+}
+.btn:active { transform: translateY(3px); }
+
+.btn-primary {
+  background: linear-gradient(180deg, #f0c040 0%, #d4950a 100%);
+  color: #3d1f00;
+  box-shadow: 0 4px 0 #8b5e00, 0 6px 15px rgba(0,0,0,0.4);
+  border: 2px solid #e8a820;
+  font-size: 1.1rem;
+  padding: 14px 36px;
+}
+.btn-primary:hover { background: linear-gradient(180deg, #f8d060 0%, #e0a820 100%); transform: translateY(-1px); }
+.btn-primary:active { box-shadow: 0 1px 0 #8b5e00; transform: translateY(3px); }
+
+.btn-secondary {
+  background: linear-gradient(180deg, #5c8a4e 0%, #2d5a26 100%);
+  color: #d4f0c8;
+  box-shadow: 0 4px 0 #1a3a14, 0 6px 15px rgba(0,0,0,0.4);
+  border: 2px solid #6aaa5a;
+}
+.btn-secondary:hover { transform: translateY(-1px); }
+
+.btn-wood {
+  background: var(--wood-gradient);
+  color: var(--cream);
+  box-shadow: 0 4px 0 #1a0a02, 0 6px 15px rgba(0,0,0,0.4);
+  border: 2px solid #8b5e3c;
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 14px 18px;
+  font-size: 0.95rem;
+}
+.btn-wood:hover { background: linear-gradient(180deg, #a06e4a 0%, #6e3d1f 100%); transform: translateY(-1px); }
+
+.btn-back {
+  background: rgba(0,0,0,0.35);
+  color: var(--cream-dark);
+  border: 1.5px solid rgba(200,160,110,0.4);
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  border-radius: 20px;
+}
+
+.mission-card {
+  width: calc(100% - 32px);
+  margin: 6px 16px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+.mission-card:hover { transform: translateY(-2px) scale(1.01); }
+.mission-card:active { transform: translateY(1px) scale(0.99); }
+.mission-card .card-icon { font-size: 2rem; margin-bottom: 4px; display: block; }
+.mission-card .card-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.15rem;
+  color: var(--gold);
+  text-shadow: 1px 1px 0 rgba(0,0,0,0.5);
+}
+.mission-card .card-sub { font-size: 0.78rem; color: var(--cream-dark); margin-top: 2px; opacity: 0.85; }
+.mission-card .card-status { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 1.4rem; }
+.mission-card .card-badge {
+  position: absolute; top: 8px; right: 8px;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 20px;
+  font-size: 0.65rem; font-weight: 700;
+  padding: 2px 8px; color: var(--cream-dark);
+  letter-spacing: 0.05em;
+}
+
+.map-path-wrap {
+  width: calc(100% - 32px);
+  margin: 8px 16px;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(200,160,110,0.2);
+}
+.map-path {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+}
+.map-path::before {
+  content: '';
+  position: absolute;
+  top: 50%; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #5c3317, #8b5e3c, #5c3317);
+  border-radius: 2px;
+  transform: translateY(-50%);
+  z-index: 0;
+}
+.path-node {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  position: relative; z-index: 1;
+  border: 2px solid var(--brown-tan);
+  background: var(--brown-dark);
+  transition: transform 0.2s;
+}
+.path-node.done {
+  background: linear-gradient(135deg, #2d5a26, #1e3d1a);
+  border-color: #6abf5e;
+  box-shadow: 0 0 10px rgba(90,191,78,0.4);
+}
+.path-node.current {
+  background: linear-gradient(135deg, #c8a018, #8b6200);
+  border-color: #f0c040;
+  box-shadow: 0 0 14px rgba(240,180,41,0.6);
+  animation: nodePulse 1.5s ease-in-out infinite;
+}
+@keyframes nodePulse { 0%,100%{box-shadow:0 0 14px rgba(240,180,41,0.6);} 50%{box-shadow:0 0 22px rgba(240,180,41,0.9);} }
+
+.section-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 16px 16px 8px; width: 100%;
+}
+.section-header .section-title { font-family: Georgia, 'Times New Roman', serif; font-size: 1.2rem; color: var(--cream); }
+.section-divider { flex: 1; height: 1.5px; background: linear-gradient(90deg, rgba(200,160,110,0.5), transparent); }
+
+.scroll-content {
+  width: 100%; flex: 1;
+  overflow-y: auto; padding-bottom: 24px;
+  -webkit-overflow-scrolling: touch;
+}
+.scroll-content::-webkit-scrollbar { width: 4px; }
+.scroll-content::-webkit-scrollbar-thumb { background: var(--brown-mid); border-radius: 2px; }
+
+.top-bar {
+  width: 100%;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px 4px;
+  position: sticky; top: 0; z-index: 10;
+  background: linear-gradient(180deg, rgba(10,6,3,0.95) 80%, transparent);
+}
+
+.detail-steps {
+  width: calc(100% - 32px);
+  margin: 8px 16px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.step-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px 14px; border-radius: 10px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(200,160,110,0.15);
+  transition: background 0.15s; cursor: pointer;
+}
+.step-item:hover { background: rgba(255,255,255,0.08); }
+.step-num {
+  min-width: 28px; height: 28px;
+  background: var(--wood-gradient);
+  border: 1.5px solid var(--brown-tan);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: Georgia, 'Times New Roman', serif; font-size: 0.85rem;
+  color: var(--gold); flex-shrink: 0;
+}
+.step-text { font-size: 0.88rem; color: var(--cream-dark); line-height: 1.4; padding-top: 4px; }
+.step-tag {
+  display: inline-block;
+  background: rgba(240,180,41,0.15);
+  border: 1px solid rgba(240,180,41,0.3);
+  border-radius: 4px;
+  font-size: 0.65rem; font-weight: 700;
+  color: var(--gold); padding: 1px 6px;
+  margin-right: 6px; letter-spacing: 0.05em;
+}
+
+#screen-intro {
+  justify-content: center;
+  text-align: center;
+  padding: 20px 16px;
+  gap: 0;
+}
+.intro-sky {
+  position: fixed; top: 0; left: 0; right: 0; height: 40vh;
+  background: linear-gradient(180deg, #0a1a2e 0%, #1e3d1a 60%, transparent 100%);
+  z-index: -1;
+}
+.star {
+  position: absolute;
+  background: #fff; border-radius: 50%;
+  animation: twinkle ease-in-out infinite;
+}
+@keyframes twinkle { 0%,100%{opacity:0.2;} 50%{opacity:0.9;} }
+
+.intro-logo-wrap { margin: 10px 0 4px; }
+.intro-logo-wrap .logo-icon {
+  font-size: 3.5rem; display: block;
+  animation: logoBounce 2s ease-in-out infinite;
+}
+@keyframes logoBounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
+
+.intro-tagline {
+  font-size: 0.78rem; color: var(--green-bright);
+  font-weight: 700; letter-spacing: 0.15em;
+  text-transform: uppercase; margin: 6px 0 16px;
+}
+
+.chest-container {
+  position: relative; width: 120px; height: 100px;
+  margin: 20px auto; cursor: pointer;
+}
+.chest-container:hover .chest-lid { transform: rotate(-30deg); }
+.chest-base {
+  position: absolute; bottom: 0;
+  width: 100%; height: 65px;
+  background: linear-gradient(180deg, #8b5e3c 0%, #5c3317 100%);
+  border-radius: 4px 4px 8px 8px;
+  border: 2.5px solid #c8a06e;
+}
+.chest-base::after {
+  content: '';
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 24px; height: 24px;
+  background: radial-gradient(circle, #f0c040, #c8860a);
+  border-radius: 50%; border: 2px solid #e8a820;
+  box-shadow: 0 0 10px rgba(240,180,41,0.6);
+}
+.chest-lid {
+  position: absolute; top: 0; left: 0;
+  width: 100%; height: 45px;
+  background: linear-gradient(180deg, #a06e4a 0%, #6e3d1f 100%);
+  border-radius: 40% 40% 2px 2px;
+  border: 2.5px solid #c8a06e;
+  transform-origin: bottom center;
+  transition: transform 0.4s cubic-bezier(.4,0,.2,1);
+}
+.chest-glow {
+  position: absolute; inset: -10px;
+  background: radial-gradient(circle, rgba(240,180,41,0.2), transparent 70%);
+  animation: chestPulse 2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes chestPulse { 0%,100%{opacity:0.5;} 50%{opacity:1;} }
+
+.toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: rgba(30,20,10,0.97);
+  border: 1.5px solid var(--brown-tan);
+  border-radius: 24px; padding: 10px 20px;
+  font-size: 0.85rem; font-weight: 700; color: var(--cream);
+  z-index: 1000;
+  transition: transform 0.35s cubic-bezier(.4,0,.2,1);
+  white-space: nowrap; pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+.fade-in { animation: fadeIn 0.4s ease both; }
+.slide-up { animation: slideUp 0.4s cubic-bezier(.4,0,.2,1) both; }
+@keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+@keyframes slideUp { from{opacity:0; transform:translateY(24px);} to{opacity:1; transform:translateY(0);} }
+.stagger > * { animation: slideUp 0.4s cubic-bezier(.4,0,.2,1) both; }
+.stagger > *:nth-child(1){animation-delay:0.05s}
+.stagger > *:nth-child(2){animation-delay:0.1s}
+.stagger > *:nth-child(3){animation-delay:0.15s}
+.stagger > *:nth-child(4){animation-delay:0.2s}
+.stagger > *:nth-child(5){animation-delay:0.25s}
+.stagger > *:nth-child(6){animation-delay:0.3s}
+.stagger > *:nth-child(7){animation-delay:0.35s}
+.stagger > *:nth-child(8){animation-delay:0.4s}
+
+@media (min-width: 480px) {
+  body { background: #0a0604; }
+  .screen { box-shadow: 0 0 60px rgba(0,0,0,0.8); min-height: 100vh; }
+}
+
+/* ===== KUIS STYLES ===== */
+
+/* Timer ring */
+.timer-wrap {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 4px; flex-shrink: 0;
+}
+.timer-ring {
+  position: relative; width: 52px; height: 52px;
+}
+.timer-ring svg { transform: rotate(-90deg); }
+.timer-ring .ring-bg { fill: none; stroke: rgba(200,160,110,0.15); stroke-width: 4; }
+.timer-ring .ring-fill {
+  fill: none; stroke-width: 4; stroke-linecap: round;
+  stroke-dasharray: 125.6;
+  transition: stroke-dashoffset 1s linear, stroke 0.3s;
+}
+.timer-ring .ring-text {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.1rem; color: var(--gold);
+  transition: color 0.3s;
+}
+.timer-ring.danger .ring-fill { stroke: #e24b4b; }
+.timer-ring.danger .ring-text { color: #e24b4b; }
+.timer-ring.warning .ring-fill { stroke: #f0a040; }
+.timer-ring.warning .ring-text { color: #f0a040; }
+
+/* Progress dots */
+.quiz-dots {
+  display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+  justify-content: center; padding: 8px 16px;
+}
+.quiz-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: rgba(200,160,110,0.2);
+  border: 1.5px solid rgba(200,160,110,0.3);
+  transition: all 0.3s;
+  flex-shrink: 0;
+}
+.quiz-dot.current {
+  background: var(--gold); border-color: var(--gold);
+  box-shadow: 0 0 8px rgba(240,180,41,0.6);
+  transform: scale(1.2);
+}
+.quiz-dot.correct { background: #4abf4a; border-color: #4abf4a; }
+.quiz-dot.wrong   { background: #bf4a4a; border-color: #bf4a4a; }
+.quiz-dot.timeout { background: #888; border-color: #888; }
+
+/* Question card */
+.question-card {
+  width: calc(100% - 32px);
+  margin: 8px 16px;
+  padding: 20px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.04);
+  border: 1.5px solid rgba(200,160,110,0.2);
+  position: relative;
+  overflow: hidden;
+}
+.question-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-dark));
+}
+.q-number {
+  font-size: 0.7rem; font-weight: 700; color: var(--gold);
+  letter-spacing: 0.1em; text-transform: uppercase;
+  margin-bottom: 10px; opacity: 0.8;
+}
+.q-text {
+  font-size: 1rem; font-weight: 700; color: var(--cream);
+  line-height: 1.55;
+}
+
+/* Answer options */
+.options-wrap {
+  width: calc(100% - 32px);
+  margin: 8px 16px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.option-btn {
+  width: 100%; padding: 14px 16px;
+  border-radius: 12px; border: 2px solid rgba(200,160,110,0.25);
+  background: rgba(255,255,255,0.04);
+  color: var(--cream); font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 0.92rem; font-weight: 700;
+  text-align: left; cursor: pointer;
+  display: flex; align-items: center; gap: 12px;
+  transition: all 0.18s; position: relative; overflow: hidden;
+}
+.option-btn:hover:not(:disabled) {
+  background: rgba(255,255,255,0.09);
+  border-color: rgba(200,160,110,0.5);
+  transform: translateX(3px);
+}
+.option-label {
+  min-width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(200,160,110,0.15);
+  border: 1.5px solid rgba(200,160,110,0.35);
+  display: flex; align-items: center; justify-content: center;
+  font-family: Georgia, 'Times New Roman', serif; font-size: 0.9rem;
+  color: var(--brown-tan); flex-shrink: 0;
+  transition: all 0.18s;
+}
+.option-btn.selected {
+  background: rgba(240,180,41,0.12);
+  border-color: rgba(240,180,41,0.6);
+}
+.option-btn.selected .option-label {
+  background: var(--gold); color: #3d1f00; border-color: var(--gold);
+}
+.option-btn.correct {
+  background: rgba(74,191,74,0.15);
+  border-color: #4abf4a;
+  animation: correctPop 0.35s cubic-bezier(.4,0,.2,1);
+}
+.option-btn.correct .option-label {
+  background: #4abf4a; color: #fff; border-color: #4abf4a;
+}
+.option-btn.wrong {
+  background: rgba(191,74,74,0.15);
+  border-color: #bf4a4a;
+  animation: wrongShake 0.4s cubic-bezier(.4,0,.2,1);
+}
+.option-btn.wrong .option-label {
+  background: #bf4a4a; color: #fff; border-color: #bf4a4a;
+}
+.option-btn.reveal-correct {
+  background: rgba(74,191,74,0.08);
+  border-color: rgba(74,191,74,0.4);
+}
+.option-btn.reveal-correct .option-label {
+  background: rgba(74,191,74,0.3); color: #4abf4a; border-color: #4abf4a;
+}
+.option-btn:disabled { cursor: default; }
+
+@keyframes correctPop {
+  0%  { transform: scale(1); }
+  40% { transform: scale(1.04); }
+  100%{ transform: scale(1); }
+}
+@keyframes wrongShake {
+  0%,100%{ transform: translateX(0); }
+  20%    { transform: translateX(-8px); }
+  60%    { transform: translateX(6px); }
+}
+
+/* Feedback bar */
+.feedback-bar {
+  width: calc(100% - 32px);
+  margin: 4px 16px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 0.88rem; font-weight: 700;
+  opacity: 0; transform: translateY(8px);
+  transition: opacity 0.25s, transform 0.25s;
+}
+.feedback-bar.show { opacity: 1; transform: translateY(0); }
+.feedback-bar.correct-fb { background: rgba(74,191,74,0.15); border: 1px solid rgba(74,191,74,0.3); color: #7adf7a; }
+.feedback-bar.wrong-fb   { background: rgba(191,74,74,0.15);  border: 1px solid rgba(191,74,74,0.3);  color: #df7a7a; }
+.feedback-bar.timeout-fb { background: rgba(150,150,150,0.12);border: 1px solid rgba(150,150,150,0.25);color: #aaa; }
+
+/* Next button */
+.btn-next {
+  width: calc(100% - 32px);
+  margin: 6px 16px;
+  background: linear-gradient(180deg, #f0c040 0%, #d4950a 100%);
+  color: #3d1f00; font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 1rem; font-weight: 800;
+  padding: 14px; border-radius: 12px;
+  border: 2px solid #e8a820;
+  box-shadow: 0 4px 0 #8b5e00;
+  cursor: pointer;
+  opacity: 0; transform: translateY(10px);
+  transition: opacity 0.3s 0.15s, transform 0.3s 0.15s, box-shadow 0.1s;
+  pointer-events: none;
+}
+.btn-next.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.btn-next:active { transform: translateY(4px); box-shadow: 0 1px 0 #8b5e00; }
+
+/* ===== RESULT SCREEN ===== */
+.result-hero {
+  text-align: center; padding: 24px 16px 12px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.result-trophy { font-size: 4.5rem; animation: logoBounce 1.8s ease-in-out infinite; }
+.score-ring-wrap { position: relative; margin: 8px 0; }
+.score-ring-wrap svg { display: block; }
+.score-ring-center {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.score-big {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 2.2rem; color: var(--gold);
+  line-height: 1;
+  text-shadow: 0 0 20px rgba(240,180,41,0.4);
+}
+.score-label { font-size: 0.72rem; font-weight: 700; color: var(--cream-dark); opacity: 0.7; letter-spacing: 0.1em; }
+
+.result-grade {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.4rem;
+}
+.result-msg { font-size: 0.88rem; color: var(--cream-dark); text-align: center; opacity: 0.85; }
+
+/* Stats row */
+.stats-row {
+  display: flex; gap: 8px;
+  width: calc(100% - 32px); margin: 8px 16px;
+}
+.stat-box {
+  flex: 1; padding: 12px 8px; border-radius: 10px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(200,160,110,0.15);
+  text-align: center;
+}
+.stat-val { font-family: Georgia, 'Times New Roman', serif; font-size: 1.4rem; color: var(--gold); }
+.stat-lbl { font-size: 0.65rem; font-weight: 700; color: var(--cream-dark); opacity: 0.6; letter-spacing: 0.05em; margin-top: 2px; }
+
+/* Leaderboard */
+.leaderboard-wrap {
+  width: calc(100% - 32px); margin: 6px 16px;
+  border-radius: 12px; overflow: hidden;
+  border: 1.5px solid rgba(200,160,110,0.2);
+}
+.lb-header {
+  background: var(--wood-gradient);
+  padding: 10px 14px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 0.9rem; color: var(--gold);
+  display: flex; align-items: center; gap: 8px;
+  border-bottom: 1px solid rgba(200,160,110,0.2);
+}
+.lb-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(200,160,110,0.08);
+  font-size: 0.85rem;
+  transition: background 0.15s;
+}
+.lb-row:last-child { border-bottom: none; }
+.lb-row.me { background: rgba(240,180,41,0.08); border-left: 3px solid var(--gold); }
+.lb-rank {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1rem; min-width: 24px;
+  text-align: center;
+}
+.lb-name { flex: 1; font-weight: 700; color: var(--cream); }
+.lb-score { font-family: Georgia, 'Times New Roman', serif; font-size: 1rem; color: var(--gold); }
+
+/* Timeout flash overlay */
+.timeout-flash {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(139,0,0,0.35);
+  pointer-events: none;
+  opacity: 0; transition: opacity 0.15s;
+}
+.timeout-flash.show { opacity: 1; }
+
+/* ===== MATERI STYLES ===== */
+.materi-hero {
+  width: calc(100% - 32px); margin: 8px 16px;
+  border-radius: 14px; overflow: hidden;
+  border: 1.5px solid rgba(200,160,110,0.25);
+  background: rgba(0,0,0,0.25);
+}
+.materi-hero-banner {
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 6px;
+  padding: 22px 16px;
+  background: linear-gradient(135deg, #1e3d1a 0%, #2d1a0a 100%);
+  position: relative; overflow: hidden;
+}
+.materi-hero-banner::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    45deg, transparent, transparent 20px,
+    rgba(255,255,255,0.015) 20px, rgba(255,255,255,0.015) 21px
+  );
+}
+.materi-hero-icon { font-size: 3rem; position: relative; z-index: 1; }
+.materi-hero-title {
+  font-family: Georgia, serif; font-size: 1.15rem;
+  color: var(--gold); text-align: center;
+  text-shadow: 1px 1px 0 rgba(0,0,0,0.5);
+  position: relative; z-index: 1;
+}
+.materi-hero-sub {
+  font-size: 0.72rem; font-weight: 700; color: var(--cream-dark);
+  opacity: 0.7; letter-spacing: 0.1em; text-transform: uppercase;
+  position: relative; z-index: 1;
+}
+
+/* Video player placeholder */
+.video-placeholder {
+  width: calc(100% - 32px); margin: 8px 16px;
+  border-radius: 12px; overflow: hidden;
+  border: 1.5px solid rgba(200,160,110,0.2);
+  background: #0a0a0a; position: relative;
+  aspect-ratio: 16/9; cursor: pointer;
+}
+.video-placeholder:hover .play-btn-wrap { transform: translate(-50%,-50%) scale(1.08); }
+.video-thumb-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, #0d2010 0%, #1a0e05 100%);
+  display: flex; align-items: center; justify-content: center;
+}
+.play-btn-wrap {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  transition: transform 0.2s;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.play-circle {
+  width: 60px; height: 60px; border-radius: 50%;
+  background: rgba(240,180,41,0.15);
+  border: 2px solid rgba(240,180,41,0.5);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem;
+  box-shadow: 0 0 24px rgba(240,180,41,0.2);
+}
+.play-label {
+  font-size: 0.72rem; font-weight: 700; color: var(--cream-dark);
+  letter-spacing: 0.08em; opacity: 0.8;
+}
+.video-badge {
+  position: absolute; top: 8px; left: 8px;
+  background: rgba(0,0,0,0.6); border: 1px solid rgba(200,160,110,0.3);
+  border-radius: 6px; padding: 3px 8px;
+  font-size: 0.65rem; font-weight: 700; color: var(--cream-dark);
+  letter-spacing: 0.06em;
+}
+
+/* Video embed (when YouTube link set) */
+.video-embed {
+  width: calc(100% - 32px); margin: 8px 16px;
+  border-radius: 12px; overflow: hidden;
+  border: 1.5px solid rgba(200,160,110,0.2);
+  aspect-ratio: 16/9;
+}
+.video-embed iframe { width: 100%; height: 100%; border: none; display: block; }
+
+/* Komentar */
+.komentar-wrap {
+  width: calc(100% - 32px); margin: 8px 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1.5px solid rgba(200,160,110,0.2);
+  border-radius: 12px; padding: 14px;
+}
+.komentar-label {
+  font-family: Georgia, serif; font-size: 0.88rem;
+  color: var(--gold); margin-bottom: 10px;
+  display: flex; align-items: center; gap: 6px;
+}
+.komentar-field {
+  width: 100%; min-height: 70px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(200,160,110,0.25);
+  border-radius: 8px; padding: 10px 12px;
+  color: var(--cream); font-size: 0.88rem;
+  line-height: 1.6; resize: none; outline: none;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  transition: border-color 0.2s;
+}
+.komentar-field:focus { border-color: rgba(240,180,41,0.5); }
+.komentar-field::placeholder { color: rgba(200,160,110,0.35); }
+.komentar-save {
+  margin-top: 8px; padding: 8px 18px;
+  background: linear-gradient(180deg, #5c8a4e 0%, #2d5a26 100%);
+  color: #d4f0c8; font-size: 0.82rem; font-weight: 800;
+  border: 1.5px solid #6aaa5a; border-radius: 8px;
+  box-shadow: 0 3px 0 #1a3a14; cursor: pointer;
+  transition: transform 0.1s;
+}
+.komentar-save:active { transform: translateY(2px); }
+
+/* Sub-topik cards */
+.subtopik-grid {
+  width: calc(100% - 32px); margin: 8px 16px;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.subtopik-card {
+  background: rgba(255,255,255,0.04);
+  border: 1.5px solid rgba(200,160,110,0.18);
+  border-radius: 12px; padding: 12px 10px;
+  cursor: pointer; transition: transform 0.15s, background 0.15s;
+  position: relative; overflow: hidden;
+}
+.subtopik-card:hover { transform: translateY(-2px); background: rgba(255,255,255,0.08); }
+.subtopik-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+}
+.subtopik-card .sk-icon { font-size: 1.5rem; margin-bottom: 6px; display: block; }
+.subtopik-card .sk-title {
+  font-family: Georgia, serif; font-size: 0.82rem;
+  color: var(--gold); margin-bottom: 4px; line-height: 1.3;
+}
+.subtopik-card .sk-body {
+  font-size: 0.72rem; color: var(--cream-dark);
+  line-height: 1.5; opacity: 0.8;
+}
+
+/* Section label */
+.sec-label {
+  width: calc(100% - 32px); margin: 12px 16px 4px;
+  font-family: Georgia, serif; font-size: 0.78rem;
+  color: var(--brown-tan); font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  display: flex; align-items: center; gap: 8px;
+}
+.sec-label::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, rgba(200,160,110,0.3), transparent);
+}
+
+/* Step nav bar (inside misi) */
+.step-nav {
+  width: calc(100% - 32px); margin: 8px 16px;
+  display: flex; gap: 4px; flex-wrap: wrap;
+}
+.step-nav-btn {
+  flex: 1; min-width: 0; padding: 7px 4px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(200,160,110,0.2);
+  border-radius: 8px; color: var(--cream-dark);
+  font-size: 0.68rem; font-weight: 700;
+  text-align: center; cursor: pointer;
+  transition: all 0.15s; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.step-nav-btn.active {
+  background: rgba(240,180,41,0.15);
+  border-color: rgba(240,180,41,0.5);
+  color: var(--gold);
+}
+.step-nav-btn:hover:not(.active) { background: rgba(255,255,255,0.07); }
+
+/* Materi page inside screen */
+.materi-page { display: none; width: 100%; }
+.materi-page.active { display: block; }
+
+
+/* ===== LOCK / UNLOCK SYSTEM ===== */
+.mission-card.locked {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(0.4);
+}
+.mission-card.locked:hover { transform: none; }
+.mission-card.locked .card-status { font-size: 1.6rem; }
+
+.mission-card.completed .card-status { font-size: 1.4rem; }
+.mission-card.completed {
+  border-color: rgba(74,191,74,0.4) !important;
+}
+.mission-card.completed::after {
+  content: '';
+  position: absolute; inset: 0; border-radius: 14px;
+  background: rgba(74,191,74,0.04);
+  pointer-events: none;
+}
+
+/* Lock overlay on map path node */
+.path-node.locked-node {
+  opacity: 0.4;
+  filter: grayscale(0.6);
+}
+
+/* Unlock animation */
+@keyframes unlockPop {
+  0%   { transform: scale(0.8); opacity: 0; }
+  60%  { transform: scale(1.08); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.unlock-anim { animation: unlockPop 0.45s cubic-bezier(.4,0,.2,1) both; }
+
+/* Progress bar di peta */
+.peta-progress-bar {
+  width: calc(100% - 32px); margin: 0 16px 4px;
+  height: 6px; background: rgba(0,0,0,0.3);
+  border-radius: 3px; overflow: hidden;
+  border: 1px solid rgba(200,160,110,0.15);
+}
+.peta-progress-fill {
+  height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, #2d8a26, #6abf5e);
+  box-shadow: 0 0 6px rgba(106,191,94,0.5);
+  transition: width 0.8s cubic-bezier(.4,0,.2,1);
+}
+
+
+/* ===== AR SCREEN STYLES ===== */
+#screen-ar {
+  position: fixed; inset: 0; z-index: 300;
+  background: #000; display: none;
+  max-width: 100% !important;
+}
+#screen-ar.active { display: block !important; }
+
+/* A-Frame scene fills full screen */
+#arSceneWrap {
+  position: absolute; inset: 0;
+  overflow: hidden;
+}
+#arSceneWrap a-scene {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* UI layer on top of camera */
+.ar-ui {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  display: flex; flex-direction: column;
+}
+
+/* Top bar */
+.ar-top-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px 8px;
+  background: linear-gradient(180deg, rgba(0,0,0,0.8) 0%, transparent 100%);
+  pointer-events: auto;
+}
+.ar-title {
+  font-family: Georgia, serif; font-size: 0.9rem;
+  color: var(--gold); text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+}
+.ar-close {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(0,0,0,0.55); border: 1.5px solid rgba(200,160,110,0.4);
+  color: var(--cream); font-size: 1.1rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Viewfinder frame */
+.ar-finder {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -58%);
+  width: min(68vw, 270px); height: min(68vw, 270px);
+  pointer-events: none;
+}
+.ar-corner {
+  position: absolute; width: 30px; height: 30px;
+  border-color: rgba(240,180,41,0.85); border-style: solid;
+  transition: border-color 0.4s;
+}
+.ar-corner.tl { top:0;left:0; border-width:3px 0 0 3px; border-radius:4px 0 0 0; }
+.ar-corner.tr { top:0;right:0; border-width:3px 3px 0 0; border-radius:0 4px 0 0; }
+.ar-corner.bl { bottom:0;left:0; border-width:0 0 3px 3px; border-radius:0 0 0 4px; }
+.ar-corner.br { bottom:0;right:0; border-width:0 3px 3px 0; border-radius:0 0 4px 0; }
+.ar-corner.detected { border-color: #4abf4a !important; }
+.ar-scan {
+  position: absolute; left:0; right:0; height:2px;
+  background: linear-gradient(90deg, transparent, rgba(240,180,41,0.85), transparent);
+  animation: arScan 2s ease-in-out infinite;
+}
+@keyframes arScan {
+  0%,100%{ top:5%; opacity:0.6; }
+  50%    { top:88%; opacity:1; }
+}
+
+/* Status bar */
+.ar-status {
+  position: absolute; bottom: 200px; left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.65); border: 1px solid rgba(200,160,110,0.3);
+  border-radius: 20px; padding: 6px 16px;
+  font-size: 0.78rem; font-weight: 700; color: var(--cream-dark);
+  white-space: nowrap; pointer-events: none;
+}
+.ar-status.detected { color: #7adf7a; border-color: rgba(74,191,74,0.4); }
+
+/* Model loading status */
+.ar-model-status {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(0,0,0,0.75); border: 1px solid rgba(200,160,110,0.3);
+  border-radius: 10px; padding: 12px 18px;
+  font-size: 0.82rem; color: var(--cream-dark); font-weight: 700;
+  pointer-events: none;
+}
+.ar-spinner {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid rgba(240,180,41,0.25);
+  border-top-color: var(--gold);
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Marker info panel (bottom, before quiz) */
+.ar-marker-info {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 14px 16px 28px;
+  background: linear-gradient(0deg, rgba(0,0,0,0.9) 0%, transparent 100%);
+  pointer-events: auto; text-align: center;
+}
+.ar-marker-hint {
+  font-size: 0.78rem; color: var(--cream-dark); opacity: 0.85;
+  font-weight: 700; margin-bottom: 10px;
+}
+.ar-marker-thumb {
+  width: 70px; height: 70px; margin: 0 auto 6px;
+  border-radius: 10px; background: rgba(255,255,255,0.06);
+  border: 2px solid rgba(200,160,110,0.35);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem;
+  box-shadow: 0 0 20px rgba(240,180,41,0.2);
+}
+.ar-skip-btn {
+  margin-top: 10px; padding: 9px 20px;
+  background: rgba(255,255,255,0.08);
+  border: 1.5px solid rgba(200,160,110,0.3);
+  border-radius: 20px; color: var(--cream-dark);
+  font-size: 0.78rem; font-weight: 700; cursor: pointer;
+  transition: background 0.15s;
+}
+.ar-skip-btn:hover { background: rgba(255,255,255,0.14); }
+
+/* Flash on detect */
+.ar-flash {
+  position: absolute; inset: 0; z-index: 20;
+  background: rgba(240,180,41,0.18);
+  opacity: 0; pointer-events: none;
+}
+.ar-flash.flash { animation: arFlash 0.5s ease; }
+@keyframes arFlash { 0%{opacity:0} 30%{opacity:1} 100%{opacity:0} }
+
+/* Quiz overlay */
+.ar-quiz {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: rgba(10,6,3,0.93);
+  border-top: 1.5px solid rgba(200,160,110,0.2);
+  padding: 12px 14px 24px;
+  pointer-events: auto;
+  display: none;
+}
+.ar-quiz.show { display: block; }
+.ar-timer-bar-wrap {
+  height: 4px; background: rgba(200,160,110,0.15);
+  border-radius: 2px; overflow: hidden; margin-bottom: 10px;
+}
+.ar-timer-bar {
+  height: 100%; border-radius: 2px;
+  background: linear-gradient(90deg, #2d8a26, #6abf5e);
+  transition: width 1s linear, background 0.3s;
+}
+.ar-timer-bar.warn  { background: linear-gradient(90deg, #c87000, #f0a040); }
+.ar-timer-bar.danger{ background: linear-gradient(90deg, #8e2020, #e24b4b); }
+.ar-q-dots {
+  display: flex; gap: 5px; margin-bottom: 10px;
+}
+.ar-q-dot {
+  flex: 1; height: 4px; border-radius: 2px;
+  background: rgba(200,160,110,0.2); transition: background 0.3s;
+}
+.ar-q-dot.c { background: #4abf4a; }
+.ar-q-dot.w { background: #bf4a4a; }
+.ar-q-dot.a { background: var(--gold); }
+.ar-q-text {
+  font-size: 0.88rem; font-weight: 700; color: var(--cream);
+  line-height: 1.5; margin-bottom: 10px;
+}
+.ar-opts { display: flex; flex-direction: column; gap: 7px; }
+.ar-opt {
+  padding: 9px 12px; border-radius: 9px;
+  background: rgba(255,255,255,0.05);
+  border: 1.5px solid rgba(200,160,110,0.2);
+  color: var(--cream); font-size: 0.82rem; font-weight: 700;
+  cursor: pointer; text-align: left;
+  display: flex; align-items: center; gap: 8px;
+  transition: all 0.15s;
+}
+.ar-opt:hover:not(:disabled) {
+  background: rgba(240,180,41,0.1);
+  border-color: rgba(240,180,41,0.35);
+}
+.ar-opt-lbl {
+  min-width: 22px; height: 22px; border-radius: 50%;
+  background: rgba(200,160,110,0.15);
+  border: 1px solid rgba(200,160,110,0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.72rem; flex-shrink: 0; transition: all 0.15s;
+}
+.ar-opt.ar-c { background:rgba(74,191,74,0.15); border-color:#4abf4a; }
+.ar-opt.ar-w { background:rgba(191,74,74,0.15);  border-color:#bf4a4a; }
+.ar-opt.ar-c .ar-opt-lbl { background:#4abf4a; color:#fff; border-color:#4abf4a; }
+.ar-opt.ar-w .ar-opt-lbl { background:#bf4a4a; color:#fff; border-color:#bf4a4a; }
+
+/* Permission overlay */
+.ar-perm {
+  position: absolute; inset: 0; z-index: 50;
+  background: rgba(10,6,3,0.97);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 14px; padding: 32px; text-align: center;
+  pointer-events: auto;
+}
+.ar-perm-icon  { font-size: 3.5rem; }
+.ar-perm-title { font-family: Georgia,serif; font-size: 1.2rem; color: var(--gold); }
+.ar-perm-msg   { font-size: 0.83rem; color: var(--cream-dark); line-height: 1.65; opacity: 0.88; max-width: 340px; }
+
+/* Fallback SVG float */
+@keyframes arFloat {
+  0%,100%{ transform:translate(-50%,-62%) rotate(-1deg); }
+  50%    { transform:translate(-50%,-65%) rotate(1deg); }
+}
+</style>
+
+</head>
+<body>
+
+<div class="forest-bg" id="forestBg"></div>
+<div id="leafContainer"></div>
+<div class="toast" id="toast"></div>
+
+<!-- ========== SCREEN: INTRO ========== -->
+<div class="screen active" id="screen-intro">
+  <div class="intro-sky"></div>
+  <div id="introStars" style="position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none"></div>
+
+  <div class="intro-logo-wrap fade-in">
+    <span class="logo-icon">💀</span>
+  </div>
+
+  <div class="title-banner wood-panel slide-up" style="animation-delay:0.1s">
+    <span class="nail tl"></span><span class="nail tr"></span>
+    <span class="nail bl"></span><span class="nail br"></span>
+    <h1>Petualangan<br>SKELOMA</h1>
+    <div class="subtitle">Skeleton Maze · Augmented Reality</div>
+  </div>
+
+  <p class="intro-tagline" style="animation:slideUp 0.4s 0.2s both">🌿 Jelajahi Rangka Tubuhmu! 🌿</p>
+
+  <div class="chest-container" onclick="showToast('🏆 Selesaikan semua misi untuk membuka hadiah!')" style="animation:slideUp 0.4s 0.3s both">
+    <div class="chest-glow"></div>
+    <div class="chest-lid"></div>
+    <div class="chest-base"></div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:10px;width:calc(100% - 48px);margin-top:18px;animation:slideUp 0.4s 0.4s both">
+    <button class="btn btn-primary" onclick="goTo('screen-pembuka')">🗺️ Mulai Petualangan</button>
+    <button class="btn btn-secondary" onclick="goTo('screen-panduan')">📖 Petunjuk Bermain</button>
+    <button class="btn btn-back" onclick="goTo('screen-profil')">👤 Profil Pengembang</button>
+  </div>
+
+  <div style="margin-top:14px;font-size:0.7rem;color:rgba(200,160,110,0.4);font-weight:700;letter-spacing:0.1em;animation:fadeIn 1s 0.8s both">
+    CP No. 046/2025 · Kelas 6 SD
+  </div>
+</div>
+
+<!-- ========== SCREEN: MISI PEMBUKA ========== -->
+<div class="screen" id="screen-pembuka">
+  <div class="top-bar">
+    <button class="btn btn-back" onclick="goTo('screen-intro')">← Kembali</button>
+    <span style="font-family:Georgia,serif;font-size:1rem;color:var(--gold)">Misi Pembuka</span>
+    <div style="width:80px"></div>
+  </div>
+  <div class="scroll-content">
+    <div class="title-banner wood-panel" style="margin:8px 16px">
+      <span class="nail tl"></span><span class="nail tr"></span>
+      <span class="nail bl"></span><span class="nail br"></span>
+      <h1 style="font-size:1.6rem">📋 Selamat Datang!</h1>
+      <div class="subtitle">Petualangan SKELOMA</div>
+    </div>
+    <div class="detail-steps stagger">
+      <div class="step-item"><div class="step-num">A</div><div class="step-text"><span class="step-tag">SAMBUTAN</span>Selamat datang di Petualangan SKELOMA – Skeleton Maze Augmented Reality</div></div>
+      <div class="step-item"><div class="step-num">B</div><div class="step-text"><span class="step-tag">CP</span>Capaian Pembelajaran No. 046/2025</div></div>
+      <div class="step-item"><div class="step-num">C</div><div class="step-text"><span class="step-tag">TP</span>Tujuan Pembelajaran</div></div>
+      <div class="step-item"><div class="step-num">D</div><div class="step-text"><span class="step-tag">PANDUAN</span>Petunjuk Petualangan — cara bermain dan aturan game</div></div>
+      <div class="step-item"><div class="step-num">E</div><div class="step-text"><span class="step-tag">INFO</span>Profil Pengembang</div></div>
+    </div>
+    <div style="margin:16px;display:flex;flex-direction:column;gap:10px">
+      <button class="btn btn-primary" onclick="goTo('screen-peta')">🗺️ Mulai Petualangan →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SCREEN: PETA MISI ========== -->
+<div class="screen" id="screen-peta">
+  <div class="top-bar">
+    <button class="btn btn-back" onclick="goTo('screen-pembuka')">← Kembali</button>
+    <span style="font-family:Georgia,serif;font-size:1rem;color:var(--gold)">🗺️ Peta Misi</span>
+    <span style="font-size:0.75rem;color:var(--green-bright);font-weight:700" id="scoreLabel">0/7</span>
+  </div>
+  <div class="peta-progress-bar"><div class="peta-progress-fill" id="petaProgressFill" style="width:0%"></div></div>
+  <div class="scroll-content">
+    <div class="map-path-wrap">
+      <div style="font-size:0.72rem;font-weight:700;color:var(--cream-dark);opacity:0.7;margin-bottom:10px;letter-spacing:0.08em">🗺️ JALUR PETUALANGAN</div>
+      <div class="map-path">
+        <div class="path-node current" title="Rintangan Awal">🔍</div>
+        <div class="path-node" title="Rangka Kepala">💀</div>
+        <div class="path-node" title="Rangka Badan">🦴</div>
+        <div class="path-node" title="Rangka Gerak">🦾</div>
+        <div class="path-node" title="Fungsi Rangka">📚</div>
+        <div class="path-node" title="Rintangan Akhir">⚔️</div>
+        <div class="path-node" title="Finish">🏆</div>
+      </div>
+      <div style="margin-top:8px;font-size:0.68rem;color:rgba(200,160,110,0.5);text-align:center;font-weight:600">
+        🟡 Sedang berlangsung &nbsp;·&nbsp; 🟢 Selesai &nbsp;·&nbsp; ⚫ Terkunci
+      </div>
+    </div>
+
+    <div class="section-header">
+      <span class="section-title">⚔️ Pilih Misi</span>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="stagger">
+      <div class="mission-card wood-panel" id="misiCard1" onclick="goTo('screen-misi1')">
+        <div class="card-badge">MISI 1</div>
+        <span class="card-icon">🔍</span>
+        <div class="card-title">Kenali Rangka Tubuhku</div>
+        <div class="card-sub">Rintangan Awal · Pretest 10 soal</div>
+        <span class="card-status">▶</span>
+      </div>
+      <div class="mission-card wood-panel" id="misiCard2" onclick="goTo('screen-misi2')">
+        <div class="card-badge">MISI 2</div>
+        <span class="card-icon">💀</span>
+        <div class="card-title">Rangka Kepala</div>
+        <div class="card-sub">Kepala Tengkorak · Video + Kuis AR</div>
+        <span class="card-status">🔒</span>
+      </div>
+      <div class="mission-card wood-panel" id="misiCard3" onclick="goTo('screen-misi3')">
+        <div class="card-badge">MISI 3</div>
+        <span class="card-icon">🦴</span>
+        <div class="card-title">Rangka Badan</div>
+        <div class="card-sub">Rangka Dada · Video + Kuis AR</div>
+        <span class="card-status">🔒</span>
+      </div>
+      <div class="mission-card wood-panel" id="misiCard4" onclick="goTo('screen-misi4')">
+        <div class="card-badge">MISI 4</div>
+        <span class="card-icon">🦾</span>
+        <div class="card-title">Rangka Anggota Gerak</div>
+        <div class="card-sub">Tangan & Kaki · Video + Kuis AR</div>
+        <span class="card-status">🔒</span>
+      </div>
+      <div class="mission-card wood-panel" id="misiCard5" onclick="goTo('screen-misi5')">
+        <div class="card-badge">MISI 5</div>
+        <span class="card-icon">📚</span>
+        <div class="card-title">Fungsi Rangka</div>
+        <div class="card-sub">Fungsi Tulang · Video + Kuis AR</div>
+        <span class="card-status">🔒</span>
+      </div>
+      <div class="mission-card wood-panel" style="border-color:#c8860a" id="misiCardPt" onclick="goTo('screen-rintangan')">
+        <div class="card-badge" style="background:rgba(240,120,41,0.2);border-color:rgba(240,120,41,0.4);color:#f0a040">AKHIR</div>
+        <span class="card-icon">⚔️</span>
+        <div class="card-title" style="color:#f0a040">Rintangan Akhir</div>
+        <div class="card-sub">Posttest · 10 Soal Pilihan Ganda</div>
+        <span class="card-status">🔒</span>
+      </div>
+    </div>
+    <div style="height:16px"></div>
+  </div>
+</div>
+
+<!-- ========== SCREENS: MISI 1-5 (generated) ========== -->
+<div class="screen" id="screen-misi1"><div class="top-bar"><button class="btn btn-back" onclick="goTo('screen-peta')">← Peta</button><span style="font-family:Georgia,serif;font-size:1rem;color:var(--gold)">Misi 1</span><button class="btn btn-back" style="font-size:0.75rem" onclick="showToast('📊 Skor kamu: belum dimulai')">Skor</button></div><div class="scroll-content" id="misi1Content"></div></div>
+<div class="screen" id="screen-misi2"><div class="top-bar"><button class="btn btn-back" onclick="goTo('screen-peta')">← Peta</button><span style="font-family:Georgia,serif;font-size:1rem;color:var(--gold)">Misi 2</span><button class="btn btn-back" style="font-size:0.75rem" onclick="showToast('📊 Skor: 🔒 Terkunci')">Skor</button></div><div class="scroll-content" id="misi2Content"></div></div>
+<div class="screen" id="screen-misi3"><div class="top-bar"><button class="btn btn-back" onclick="goTo('screen-peta')">← Peta</button><span style="font-family:Georgia,serif;font-size:1rem;color:var(--gold)">Misi 3</span><button class="btn btn-back" style="font-size:0.75rem" onclick="showToast('📊 Skor: 🔒 Terkunci')">Skor</button></div><div class="scroll-content" id="misi3Content"></div></div>
+<div class="screen" id="screen-misi4"><div class="top-bar"><button class="btn btn-back" onclick="goTo('screen-peta')">← Peta</button><span style="font-family:Georgia,serif;font-size:1rem;color:var(--gold)">Misi 4</span><button class="btn btn-back" style="font-size:0.75rem" onclick="showToast('📊 Skor: 🔒 Terkunci')">Skor</button></div><div class="scroll-content" id="misi4Content"></div></div>
+<div class="screen" id="screen-misi5"><div class="top-bar"><button class="btn btn-back" onclick="goTo('screen-peta')">← Peta</button><span style="font-family:Georgia,serif;font-size:1rem;color:var(--gold)">Misi 5</span><button class="btn btn-back" style="font-size:0.75rem" onclick="showToast('📊 Skor: 🔒 Terkunci')">Skor</button></div><div class="scroll-content" id="misi5Content"></div></div>
+
+<!-- ========== SCREEN: RINTANGAN AKHIR ========== -->
+<div class="screen" id="screen-rintangan">
+  <div class="top-bar">
+    <button class="btn btn-back" onclick="goTo('screen-peta')">← Peta</button>
+    <span style="font-family:Georgia,serif;font-size:1rem;color:#f0a040">⚔️ Rintangan Akhir</span>
+    <div style="width:70px"></div>
+  </div>
+  <div class="scroll-content">
+    <div class="title-banner wood-panel" style="margin:8px 16px;border-color:#c8860a">
+      <span class="nail tl"></span><span class="nail tr"></span>
+      <span class="nail bl"></span><span class="nail br"></span>
+      <h1 style="font-size:1.5rem;color:#f0a040">⚔️ Rintangan Akhir</h1>
+      <div class="subtitle">Posttest · 10 Soal Pilihan Ganda</div>
+    </div>
+    <div class="detail-steps stagger">
+      <div class="step-item"><div class="step-num" style="color:#f0a040">📝</div><div class="step-text"><span class="step-tag" style="color:#f0a040;border-color:rgba(240,160,41,0.4);background:rgba(240,160,41,0.1)">POSTTEST</span>10 soal pilihan ganda — uji semua materi yang sudah dipelajari</div></div>
+      <div class="step-item"><div class="step-num" style="color:#f0a040">📊</div><div class="step-text"><span class="step-tag" style="color:#f0a040;border-color:rgba(240,160,41,0.4);background:rgba(240,160,41,0.1)">REKAP</span>Rekap skor, peringkat kelas, dan pembahasan soal</div></div>
+      <div class="step-item"><div class="step-num" style="color:#f0a040">🏆</div><div class="step-text"><span class="step-tag" style="color:#f0a040;border-color:rgba(240,160,41,0.4);background:rgba(240,160,41,0.1)">HADIAH</span>Selesaikan semua untuk membuka Misi Penutup!</div></div>
+    </div>
+    <div style="margin:16px;display:flex;flex-direction:column;gap:10px">
+      <button class="btn btn-primary" style="background:linear-gradient(180deg,#f0a040,#c86000);box-shadow:0 4px 0 #7a3800;border-color:#e09030" onclick="showToast('⚔️ Posttest akan segera dimulai!')">⚔️ Mulai Posttest</button>
+      <button class="btn btn-secondary" onclick="goTo('screen-finish')">🏆 Lihat Finish</button>
+      <button class="btn btn-back" style="text-align:center;justify-content:center" onclick="goTo('screen-peta')">← Kembali ke Peta</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SCREEN: FINISH ========== -->
+<div class="screen" id="screen-finish">
+  <div class="scroll-content" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;text-align:center;gap:12px">
+    <div style="font-size:4rem;animation:logoBounce 1.5s ease-in-out infinite">🏆</div>
+    <div class="title-banner wood-panel" style="width:100%">
+      <span class="nail tl"></span><span class="nail tr"></span>
+      <span class="nail bl"></span><span class="nail br"></span>
+      <h1 style="color:#f0c040">Selamat!</h1>
+      <div class="subtitle">Petualangan selesai — Luar Biasa! 🎉</div>
+    </div>
+    <div style="width:100%;padding:14px;border-radius:12px;background:rgba(0,0,0,0.25);border:1px solid rgba(200,160,110,0.2)">
+      <div style="font-family:Georgia,serif;font-size:1rem;color:var(--gold);margin-bottom:10px">💭 Refleksiku Hari Ini</div>
+      <div class="step-item" style="cursor:default"><div class="step-num">?</div><div class="step-text">Apa yang telah kamu pelajari hari ini?</div></div>
+      <textarea placeholder="Tulis refleksimu di sini..." style="width:100%;min-height:80px;background:rgba(255,255,255,0.04);border:1px solid rgba(200,160,110,0.2);border-radius:8px;color:var(--cream);font-family:'Segoe UI',Arial,sans-serif;font-size:0.9rem;resize:none;outline:none;line-height:1.6;padding:10px;margin-top:10px"></textarea>
+    </div>
+    <button class="btn btn-primary" style="width:100%" onclick="showToast('🌟 Refleksi tersimpan! Sampai jumpa, Penjelajah!')">🌟 Simpan & Selesai</button>
+    <button class="btn btn-secondary" style="width:100%" onclick="goTo('screen-peta')">← Kembali ke Peta</button>
+  </div>
+</div>
+
+<!-- ========== SCREEN: PANDUAN ========== -->
+<div class="screen" id="screen-panduan">
+  <div class="top-bar">
+    <button class="btn btn-back" onclick="goTo('screen-intro')">← Kembali</button>
+    <span style="font-family:Georgia,serif;font-size:1rem;color:var(--gold)">📖 Petunjuk</span>
+    <div style="width:70px"></div>
+  </div>
+  <div class="scroll-content">
+    <div class="title-banner wood-panel" style="margin:8px 16px">
+      <span class="nail tl"></span><span class="nail tr"></span>
+      <span class="nail bl"></span><span class="nail br"></span>
+      <h1 style="font-size:1.5rem">📖 Cara Bermain</h1>
+    </div>
+    <div class="detail-steps stagger">
+      <div class="step-item"><div class="step-num">1</div><div class="step-text"><span class="step-tag">MULAI</span>Selesaikan Pretest di Misi 1 untuk mengetahui kemampuan awalmu</div></div>
+      <div class="step-item"><div class="step-num">2</div><div class="step-text"><span class="step-tag">BELAJAR</span>Tonton video, baca rangkuman materi, dan beri komentar singkat</div></div>
+      <div class="step-item"><div class="step-num">3</div><div class="step-text"><span class="step-tag">AR</span>Arahkan kamera ke marker untuk melihat model rangka 3D secara AR</div></div>
+      <div class="step-item"><div class="step-num">4</div><div class="step-text"><span class="step-tag">KUIS</span>Jawab kuis setiap misi — kamu bisa retry jika belum lulus</div></div>
+      <div class="step-item"><div class="step-num">5</div><div class="step-text"><span class="step-tag">SELESAI</span>Kerjakan Posttest di Rintangan Akhir untuk membuka Hadiah!</div></div>
+    </div>
+    <div style="margin:16px"><button class="btn btn-primary" onclick="goTo('screen-intro')" style="width:100%">✅ Mengerti, Mulai!</button></div>
+  </div>
+</div>
+
+<!-- ========== SCREEN: KUIS ========== -->
+<div class="screen" id="screen-kuis">
+  <div class="timeout-flash" id="timeoutFlash"></div>
+  <div class="top-bar" style="justify-content:space-between;align-items:center;padding:10px 16px 6px">
+    <button class="btn btn-back" id="kuisBackBtn">✕ Keluar</button>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+      <div style="font-family:Georgia,serif;font-size:0.85rem;color:var(--gold)" id="kuisMisiLabel">Misi</div>
+      <div style="font-size:0.7rem;color:var(--cream-dark);opacity:0.65;font-weight:700" id="kuisSubLabel"></div>
+    </div>
+    <div class="timer-wrap">
+      <div class="timer-ring" id="timerRing">
+        <svg width="52" height="52" viewBox="0 0 52 52">
+          <circle class="ring-bg" cx="26" cy="26" r="20"/>
+          <circle class="ring-fill" id="ringFill" cx="26" cy="26" r="20" stroke="#f0b429" stroke-dashoffset="0"/>
+        </svg>
+        <div class="ring-text" id="timerText">30</div>
+      </div>
+    </div>
+  </div>
+  <div class="quiz-dots" id="quizDots"></div>
+  <div class="question-card" id="questionCard">
+    <div class="q-number" id="qNumber">Soal 1</div>
+    <div class="q-text" id="qText">Memuat soal...</div>
+  </div>
+  <div class="options-wrap" id="optionsWrap"></div>
+  <div class="feedback-bar" id="feedbackBar"><span id="feedbackIcon">✅</span><span id="feedbackText">Jawaban benar!</span></div>
+  <button class="btn-next" id="btnNext">Lanjut →</button>
+  <div style="height:16px"></div>
+</div>
+
+<!-- ========== SCREEN: HASIL ========== -->
+<div class="screen" id="screen-hasil">
+  <div class="top-bar">
+    <button class="btn btn-back" onclick="goTo('screen-peta')">← Peta</button>
+    <span style="font-family:Georgia,serif;font-size:1rem;color:var(--gold)">🏅 Hasil Kuis</span>
+    <div style="width:70px"></div>
+  </div>
+  <div class="scroll-content" id="hasilContent"></div>
+</div>
+
+<!-- ========== SCREEN: PROFIL ========== -->
+<div class="screen" id="screen-profil">
+  <div class="top-bar">
+    <button class="btn btn-back" onclick="goTo('screen-intro')">← Kembali</button>
+    <span style="font-family:Georgia,serif;font-size:1rem;color:var(--gold)">👤 Profil</span>
+    <div style="width:70px"></div>
+  </div>
+  <div class="scroll-content" style="padding:16px;display:flex;flex-direction:column;gap:12px">
+    <div class="title-banner wood-panel">
+      <span class="nail tl"></span><span class="nail tr"></span>
+      <span class="nail bl"></span><span class="nail br"></span>
+      <h1 style="font-size:1.4rem">👤 Profil Pengembang</h1>
+    </div>
+    <div class="step-item" style="flex-direction:column;gap:6px;cursor:default">
+      <div style="font-size:3rem;text-align:center;width:100%">🎓</div>
+      <div style="text-align:center;width:100%">
+        <div style="font-family:Georgia,serif;font-size:1.1rem;color:var(--gold)">[Nama Pengembang]</div>
+        <div style="font-size:0.8rem;color:var(--cream-dark);margin-top:4px">Petualangan SKELOMA · 2025</div>
+        <div style="font-size:0.75rem;color:rgba(200,160,110,0.5);margin-top:2px">Media Pembelajaran Kelas 6 SD</div>
+      </div>
+    </div>
+    <button class="btn btn-secondary" onclick="goTo('screen-intro')" style="width:100%">← Kembali ke Intro</button>
+  </div>
+</div>
+
+<script>
+const misiData = [
+  { id:1, screen:'screen-misi1', contentId:'misi1Content', icon:'🔍', title:'Kenali Rangka Tubuhku', sub:'Rintangan Awal',
+    steps:[
+      {tag:'PRETEST', text:'Pretest 10 soal (format Quizizz) — rekap skor, pembahasan, catatan otomatis ke Drive'},
+      {tag:'MATERI', text:'Tampilan awal materi: Rangka Tubuh Manusia — tombol MULAI'},
+      {tag:'VIDEO', text:'Video pembelajaran rangka tubuh manusia — Kelas 6 SD'},
+      {tag:'KOMENTAR', text:'Komentar siswa: "Video ini menurutku ..."'},
+      {tag:'RANGKUMAN', text:'Rangkuman materi rangka tubuh manusia'},
+      {tag:'KUIS AR', text:'Kuis AR tentang rangka tubuh manusia'},
+      {tag:'HASIL', text:'Menu hasil: jawaban, retry, skor, dan pembahasan'},
+    ]},
+  { id:2, screen:'screen-misi2', contentId:'misi2Content', icon:'💀', title:'Rangka Kepala', sub:'Kepala Tengkorak',
+    steps:[
+      {tag:'MATERI', text:'Tampilan materi rangka kepala'},
+      {tag:'VIDEO', text:'Video animasi rangka kepala'},
+      {tag:'KOMENTAR', text:'Komentar singkat siswa tentang video'},
+      {tag:'RANGKUMAN', text:'Rangkuman materi rangka kepala'},
+      {tag:'KUIS AR', text:'Kuis AR tentang rangka kepala'},
+      {tag:'HASIL', text:'Menu hasil: jawaban, retry, skor, dan pembahasan'},
+    ]},
+  { id:3, screen:'screen-misi3', contentId:'misi3Content', icon:'🦴', title:'Rangka Badan', sub:'Rangka Dada',
+    steps:[
+      {tag:'MATERI', text:'Tampilan materi rangka badan'},
+      {tag:'VIDEO', text:'Video animasi rangka badan'},
+      {tag:'KOMENTAR', text:'Komentar singkat siswa tentang video'},
+      {tag:'RANGKUMAN', text:'Rangkuman materi rangka badan'},
+      {tag:'KUIS AR', text:'Kuis AR tentang rangka badan'},
+      {tag:'HASIL', text:'Menu hasil: jawaban, retry, skor, dan pembahasan'},
+    ]},
+  { id:4, screen:'screen-misi4', contentId:'misi4Content', icon:'🦾', title:'Rangka Anggota Gerak', sub:'Tangan & Kaki',
+    steps:[
+      {tag:'MATERI', text:'Tampilan materi rangka anggota gerak'},
+      {tag:'VIDEO', text:'Video animasi rangka anggota gerak'},
+      {tag:'KOMENTAR', text:'Komentar singkat siswa tentang video'},
+      {tag:'RANGKUMAN', text:'Rangkuman materi rangka anggota gerak'},
+      {tag:'KUIS AR', text:'Kuis AR tentang rangka anggota gerak'},
+      {tag:'HASIL', text:'Menu hasil: jawaban, retry, skor, dan pembahasan'},
+    ]},
+  { id:5, screen:'screen-misi5', contentId:'misi5Content', icon:'📚', title:'Fungsi Rangka', sub:'Fungsi Tulang',
+    steps:[
+      {tag:'MATERI', text:'Tampilan materi fungsi rangka'},
+      {tag:'VIDEO', text:'Video animasi fungsi rangka'},
+      {tag:'KOMENTAR', text:'Komentar singkat siswa tentang video'},
+      {tag:'RANGKUMAN', text:'Rangkuman materi fungsi rangka'},
+      {tag:'KUIS AR', text:'Kuis AR tentang fungsi rangka tubuh manusia'},
+      {tag:'HASIL', text:'Menu hasil: jawaban, retry, skor, dan pembahasan'},
+    ]},
+];
+
+function renderMisi(misi) {
+  const el = document.getElementById(misi.contentId);
+  if (!el || el.dataset.rendered) return;
+  el.dataset.rendered = '1';
+  el.innerHTML = `
+    <div class="title-banner wood-panel" style="margin:8px 16px">
+      <span class="nail tl"></span><span class="nail tr"></span>
+      <span class="nail bl"></span><span class="nail br"></span>
+      <h1 style="font-size:1.5rem">${misi.icon} ${misi.title}</h1>
+      <div class="subtitle">Misi ${misi.id} · ${misi.sub}</div>
+    </div>
+    <div class="detail-steps stagger">
+      ${misi.steps.map((s,i) => `
+        <div class="step-item" onclick="showToast('🚧 ${s.tag}: akan dibangun di tahap berikutnya!')">
+          <div class="step-num">${String.fromCharCode(64+i+1)}</div>
+          <div class="step-text"><span class="step-tag">${s.tag}</span>${s.text}</div>
+          <span style="margin-left:auto;font-size:0.9rem;opacity:0.4;flex-shrink:0">›</span>
+        </div>`).join('')}
+    </div>
+    <div style="margin:16px;display:flex;flex-direction:column;gap:10px">
+      <button class="btn btn-primary" onclick="showToast('🚧 Konten misi ${misi.id} akan diisi di tahap berikutnya!')">▶ Mulai Misi ${misi.id}</button>
+      <button class="btn btn-secondary" onclick="goTo('screen-peta')">← Kembali ke Peta</button>
+    </div>`;
+}
+
+function goTo(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById(screenId);
+  if (!target) return;
+  target.classList.add('active');
+  target.scrollTop = 0;
+  misiData.forEach(m => { if (m.screen === screenId) renderMisi(m); });
+  target.querySelectorAll('.stagger').forEach(el => {
+    el.querySelectorAll(':scope > *').forEach((child, i) => {
+      child.style.animation = 'none';
+      void child.offsetWidth;
+      child.style.animationDelay = (0.04 + i * 0.05) + 's';
+      child.style.animation = '';
+    });
+  });
+}
+
+let toastTimeout;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Stars
+(function() {
+  const c = document.getElementById('introStars');
+  for (let i = 0; i < 45; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const sz = Math.random() * 2 + 1;
+    s.style.cssText = `width:${sz}px;height:${sz}px;top:${Math.random()*60}%;left:${Math.random()*100}%;animation-duration:${2+Math.random()*3}s;animation-delay:${Math.random()*4}s`;
+    c.appendChild(s);
+  }
+})();
+
+// Floating leaves
+(function() {
+  const c = document.getElementById('leafContainer');
+  for (let i = 0; i < 10; i++) {
+    const l = document.createElement('div');
+    l.className = 'leaf';
+    const sz = 6 + Math.random() * 6;
+    l.style.cssText = `left:${Math.random()*100}%;width:${sz}px;height:${sz+2}px;animation-duration:${9+Math.random()*12}s;animation-delay:${Math.random()*12}s`;
+    c.appendChild(l);
+  }
+})();
+</script>
+
+
+
+<!-- ========== SCREEN: AR (MindAR + A-Frame) ========== -->
+<div id="screen-ar">
+
+  <!-- A-Frame scene: camera + model rendering -->
+  <!-- Loaded dynamically to avoid blocking page load -->
+  <div id="arSceneWrap" style="position:absolute;inset:0;"></div>
+
+  <!-- Flash effect -->
+  <div class="ar-flash" id="arFlash"></div>
+
+  <!-- All UI overlays -->
+  <div class="ar-ui">
+
+    <!-- Top bar -->
+    <div class="ar-top-bar">
+      <div class="ar-title" id="arTitle">📷 Kuis AR</div>
+      <button class="ar-close" onclick="ARSystem.close()">✕</button>
+    </div>
+
+    <!-- Viewfinder (shown while scanning) -->
+    <div class="ar-finder" id="arFinder">
+      <div class="ar-corner tl" id="arC1"></div>
+      <div class="ar-corner tr" id="arC2"></div>
+      <div class="ar-corner bl" id="arC3"></div>
+      <div class="ar-corner br" id="arC4"></div>
+      <div class="ar-scan"></div>
+    </div>
+
+    <!-- Status text -->
+    <div class="ar-status" id="arStatus">📷 Arahkan ke gambar marker rangka</div>
+
+    <!-- Model loading indicator -->
+    <div class="ar-model-status" id="arModelStatus">
+      <div class="ar-spinner"></div>
+      <span id="arModelStatusText">Memuat model rangka...</span>
+    </div>
+
+    <!-- Marker scanning info (bottom, before quiz) -->
+    <div class="ar-marker-info" id="arMarkerInfo">
+      <div class="ar-marker-hint">Arahkan kamera ke gambar marker ini ↓</div>
+      <div class="ar-marker-thumb" id="arMarkerThumb">🦴</div>
+      <div style="font-size:.7rem;color:rgba(200,160,110,.5);margin-bottom:10px" id="arMarkerName">Marker Misi</div>
+      <button class="ar-skip-btn" onclick="ARSystem.skipScan()">Lewati scan, langsung kuis →</button>
+    </div>
+
+    <!-- Quiz overlay (shown during quiz) -->
+    <div class="ar-quiz" id="arQuiz">
+      <div class="ar-timer-bar-wrap"><div class="ar-timer-bar" id="arTimerBar" style="width:100%"></div></div>
+      <div class="ar-q-dots" id="arQDots"></div>
+      <div class="ar-q-text" id="arQText">Soal...</div>
+      <div class="ar-opts" id="arQOpts"></div>
+    </div>
+
+    <!-- Permission overlay -->
+    <div class="ar-perm" id="arPerm">
+      <div class="ar-perm-icon">📷</div>
+      <div class="ar-perm-title">Aktifkan Kamera AR</div>
+      <div class="ar-perm-msg">
+        Kuis AR menggunakan kamera untuk mendeteksi <strong style="color:var(--gold)">gambar marker rangka</strong>
+        yang sudah dicetak, lalu menampilkan model 3D rangka di atasnya.<br><br>
+        Izinkan akses kamera untuk memulai pengalaman AR.
+      </div>
+      <button class="btn btn-primary" onclick="ARSystem.startCamera()">📷 Aktifkan Kamera</button>
+      <button class="btn btn-secondary" style="font-size:.83rem;padding:10px 20px" onclick="ARSystem.skipScan()">
+        Lewati AR, langsung kuis
+      </button>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
+<script>
+// =============================================
+// QUIZ ENGINE — Petualangan SKELOMA
+// =============================================
+
+const TIMER_SECONDS = 30;
+const PASSING_SCORE = 70; // minimum nilai lulus
+
+// ---- BANK SOAL ----
+const soalBank = {
+  pretest: [
+    { q: "Berapa jumlah tulang pada tubuh manusia dewasa?", opts: ["200 tulang","206 tulang","210 tulang","215 tulang"], ans: 1 },
+    { q: "Rangka tubuh manusia dibagi menjadi berapa bagian utama?", opts: ["2 bagian","3 bagian","4 bagian","5 bagian"], ans: 1 },
+    { q: "Tulang yang paling panjang dalam tubuh manusia adalah...", opts: ["Tulang hasta","Tulang betis","Tulang paha","Tulang lengan atas"], ans: 2 },
+    { q: "Fungsi utama rangka tubuh manusia adalah...", opts: ["Memompa darah","Menyaring udara","Menegakkan & melindungi tubuh","Mencerna makanan"], ans: 2 },
+    { q: "Bagian rangka yang melindungi otak kita adalah...", opts: ["Tulang rusuk","Tengkorak","Tulang belakang","Tulang dada"], ans: 1 },
+    { q: "Sendi yang memungkinkan gerakan ke segala arah disebut...", opts: ["Sendi engsel","Sendi putar","Sendi peluru","Sendi geser"], ans: 2 },
+    { q: "Tulang rusuk pada manusia berjumlah...", opts: ["10 pasang","11 pasang","12 pasang","13 pasang"], ans: 2 },
+    { q: "Bagian tulang yang berfungsi memproduksi sel darah merah adalah...", opts: ["Tulang keras","Sumsum tulang merah","Tulang rawan","Periosteum"], ans: 1 },
+    { q: "Rangka anggota gerak atas terdiri dari tulang...", opts: ["Paha, betis, kaki","Bahu, lengan, tangan","Pinggul, lutut, jari","Dada, punggung, pinggang"], ans: 1 },
+    { q: "Vitamin yang penting untuk kesehatan tulang adalah...", opts: ["Vitamin A","Vitamin B","Vitamin C","Vitamin D"], ans: 3 },
+  ],
+  misi2: [
+    { q: "Tulang tengkorak berfungsi untuk melindungi...", opts: ["Jantung","Paru-paru","Otak","Lambung"], ans: 2 },
+    { q: "Berapa jumlah tulang tengkorak manusia?", opts: ["20 tulang","22 tulang","24 tulang","28 tulang"], ans: 1 },
+    { q: "Tulang wajah yang membentuk rahang bawah disebut...", opts: ["Maksila","Mandibula","Zigomatik","Frontal"], ans: 1 },
+    { q: "Tulang yang membentuk dahi kita disebut tulang...", opts: ["Parietal","Temporal","Frontal","Oksipital"], ans: 2 },
+    { q: "Satu-satunya tulang tengkorak yang dapat bergerak adalah...", opts: ["Tulang hidung","Tulang pipi","Tulang rahang bawah","Tulang dahi"], ans: 2 },
+  ],
+  misi3: [
+    { q: "Tulang yang membentuk rongga dada untuk melindungi paru-paru disebut...", opts: ["Tulang belakang","Tulang rusuk","Tulang dada","Tulang panggul"], ans: 1 },
+    { q: "Berapa pasang tulang rusuk yang dimiliki manusia?", opts: ["10 pasang","11 pasang","12 pasang","14 pasang"], ans: 2 },
+    { q: "Tulang belakang manusia terdiri dari berapa ruas?", opts: ["30 ruas","33 ruas","36 ruas","40 ruas"], ans: 1 },
+    { q: "Tulang rusuk palsu (tidak melekat ke tulang dada) berjumlah...", opts: ["2 pasang","3 pasang","4 pasang","5 pasang"], ans: 1 },
+    { q: "Bagian tulang belakang yang berhubungan dengan tulang rusuk adalah...", opts: ["Servikal","Torakal","Lumbal","Sakral"], ans: 1 },
+  ],
+  misi4: [
+    { q: "Tulang anggota gerak atas manusia terdiri dari...", opts: ["Femur, tibia, fibula","Humerus, radius, ulna","Klavikula, skapula, sternum","Karpal, metatarsal, fibula"], ans: 1 },
+    { q: "Tulang paha disebut juga tulang...", opts: ["Tibia","Fibula","Femur","Patela"], ans: 2 },
+    { q: "Tulang tempurung lutut disebut tulang...", opts: ["Tibia","Fibula","Femur","Patela"], ans: 3 },
+    { q: "Jumlah tulang jari tangan manusia adalah...", opts: ["12 tulang","14 tulang","16 tulang","20 tulang"], ans: 1 },
+    { q: "Sendi yang menghubungkan lengan atas dan lengan bawah disebut sendi...", opts: ["Bahu","Siku","Pergelangan","Lutut"], ans: 1 },
+  ],
+  misi5: [
+    { q: "Fungsi rangka sebagai pelindung organ tubuh yang lunak disebut fungsi...", opts: ["Gerak","Proteksi","Hematopoiesis","Penyimpanan"], ans: 1 },
+    { q: "Sumsum tulang merah berfungsi untuk...", opts: ["Menyimpan lemak","Membentuk sel darah","Menggerakkan otot","Menyaring racun"], ans: 1 },
+    { q: "Fungsi rangka yang berkaitan dengan gerakan tubuh disebut fungsi...", opts: ["Proteksi","Gerak pasif","Hematopoiesis","Penyimpanan mineral"], ans: 1 },
+    { q: "Mineral utama yang disimpan dalam tulang adalah...", opts: ["Zat besi dan zinc","Kalsium dan fosfor","Natrium dan kalium","Magnesium dan yodium"], ans: 1 },
+    { q: "Otot disebut alat gerak aktif, sedangkan tulang disebut alat gerak...", opts: ["Kuat","Keras","Pasif","Utama"], ans: 2 },
+  ],
+  posttest: [
+    { q: "Fungsi tulang rusuk adalah melindungi organ...", opts: ["Otak","Jantung dan paru-paru","Lambung dan usus","Hati dan ginjal"], ans: 1 },
+    { q: "Tengkorak tersusun dari berapa tulang?", opts: ["18 tulang","22 tulang","26 tulang","30 tulang"], ans: 1 },
+    { q: "Tulang betis disebut juga tulang...", opts: ["Femur","Tibia","Fibula","Patela"], ans: 2 },
+    { q: "Proses pembentukan sel darah di dalam sumsum tulang disebut...", opts: ["Osteogenesis","Hematopoiesis","Kalsifikasi","Osifikasi"], ans: 1 },
+    { q: "Sendi yang hanya bisa bergerak satu arah seperti engsel pintu adalah sendi...", opts: ["Peluru","Putar","Engsel","Geser"], ans: 2 },
+    { q: "Rangka aksial terdiri dari...", opts: ["Tulang anggota gerak","Tengkorak, tulang belakang, tulang dada","Tulang bahu dan panggul","Semua tulang panjang"], ans: 1 },
+    { q: "Vitamin D penting untuk tulang karena membantu penyerapan...", opts: ["Zat besi","Kalsium","Protein","Vitamin C"], ans: 1 },
+    { q: "Tulang paling kecil dalam tubuh manusia ada di...", opts: ["Jari kaki","Jari tangan","Telinga","Hidung"], ans: 2 },
+    { q: "Kelainan tulang yang membuat tulang belakang melengkung ke samping disebut...", opts: ["Lordosis","Kifosis","Skoliosis","Osteoporosis"], ans: 2 },
+    { q: "Jumlah ruas tulang leher pada manusia adalah...", opts: ["5 ruas","7 ruas","9 ruas","12 ruas"], ans: 1 },
+  ]
+};
+
+// Dummy leaderboard data
+const dummyBoard = [
+  { name: "Dewa A.",  score: 100, time: 42 },
+  { name: "Sari M.", score: 90,  time: 55 },
+  { name: "Budi K.", score: 90,  time: 61 },
+  { name: "Rina S.", score: 80,  time: 48 },
+  { name: "Andi P.", score: 70,  time: 70 },
+];
+
+// ---- STATE ----
+let quizState = {
+  misiId: null,
+  soalKey: null,
+  soalList: [],
+  currentIdx: 0,
+  answers: [],       // 'correct'|'wrong'|'timeout'
+  timeLeft: TIMER_SECONDS,
+  timerInterval: null,
+  answered: false,
+  totalTime: 0,
+  startTime: 0,
+};
+
+// ---- START QUIZ ----
+function startKuis(misiId, soalKey, misiTitle, misiSub) {
+  quizState.misiId     = misiId;
+  quizState.soalKey    = soalKey;
+  quizState.soalList   = shuffle([...soalBank[soalKey]]).slice(0, 10);
+  quizState.currentIdx = 0;
+  quizState.answers    = [];
+  quizState.startTime  = Date.now();
+
+  document.getElementById('kuisMisiLabel').textContent = misiTitle;
+  document.getElementById('kuisSubLabel').textContent  = misiSub;
+  document.getElementById('kuisBackBtn').onclick = () => {
+    if (confirm('Keluar dari kuis? Progress tidak disimpan.')) {
+      stopTimer();
+      goTo('screen-peta');
+    }
+  };
+
+  goTo('screen-kuis');
+  buildDots();
+  showQuestion();
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ---- BUILD PROGRESS DOTS ----
+function buildDots() {
+  const wrap = document.getElementById('quizDots');
+  wrap.innerHTML = '';
+  quizState.soalList.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'quiz-dot' + (i === 0 ? ' current' : '');
+    d.id = `dot-${i}`;
+    wrap.appendChild(d);
+  });
+}
+
+function updateDot(idx, status) {
+  const d = document.getElementById(`dot-${idx}`);
+  if (!d) return;
+  d.className = 'quiz-dot ' + status;
+  const next = document.getElementById(`dot-${idx+1}`);
+  if (next) next.classList.add('current');
+}
+
+// ---- SHOW QUESTION ----
+function showQuestion() {
+  const idx  = quizState.currentIdx;
+  const total = quizState.soalList.length;
+  const soal  = quizState.soalList[idx];
+
+  quizState.answered = false;
+  quizState.timeLeft = TIMER_SECONDS;
+
+  // Update question card
+  document.getElementById('qNumber').textContent = `Soal ${idx + 1} dari ${total}`;
+  document.getElementById('qText').textContent    = soal.q;
+
+  // Animate card in
+  const card = document.getElementById('questionCard');
+  card.style.animation = 'none';
+  void card.offsetWidth;
+  card.style.animation = 'slideUp 0.3s cubic-bezier(.4,0,.2,1)';
+
+  // Build options
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+  const labels = ['A','B','C','D'];
+  soal.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.style.animation = `slideUp 0.3s ${0.05 + i * 0.07}s cubic-bezier(.4,0,.2,1) both`;
+    btn.innerHTML = `<span class="option-label">${labels[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i);
+    wrap.appendChild(btn);
+  });
+
+  // Hide feedback + next
+  const fb = document.getElementById('feedbackBar');
+  fb.className = 'feedback-bar';
+  const nb = document.getElementById('btnNext');
+  nb.className = 'btn-next';
+  nb.textContent = idx === total - 1 ? 'Lihat Hasil 🏅' : 'Lanjut →';
+
+  // Start timer
+  startTimer();
+}
+
+// ---- TIMER ----
+function startTimer() {
+  stopTimer();
+  updateTimerUI(TIMER_SECONDS, TIMER_SECONDS);
+  quizState.timerInterval = setInterval(() => {
+    quizState.timeLeft--;
+    updateTimerUI(quizState.timeLeft, TIMER_SECONDS);
+    if (quizState.timeLeft <= 0) {
+      stopTimer();
+      handleTimeout();
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(quizState.timerInterval);
+  quizState.timerInterval = null;
+}
+
+function updateTimerUI(t, total) {
+  const circumference = 125.6;
+  const offset = circumference * (1 - t / total);
+  document.getElementById('ringFill').style.strokeDashoffset = offset;
+  document.getElementById('timerText').textContent = t;
+  const ring = document.getElementById('timerRing');
+  ring.className = 'timer-ring' + (t <= 5 ? ' danger' : t <= 10 ? ' warning' : '');
+}
+
+// ---- SELECT ANSWER ----
+function selectAnswer(chosenIdx) {
+  if (quizState.answered) return;
+  quizState.answered = true;
+  stopTimer();
+
+  const soal  = quizState.soalList[quizState.currentIdx];
+  const isCorrect = chosenIdx === soal.ans;
+  const buttons   = document.querySelectorAll('.option-btn');
+
+  buttons.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === soal.ans) btn.classList.add('correct');
+    else if (i === chosenIdx && !isCorrect) btn.classList.add('wrong');
+    else btn.classList.add('reveal-correct', 'wrong');
+    if (i === soal.ans) btn.classList.remove('wrong', 'reveal-correct');
+  });
+  // Fix: only mark selected wrong if wrong
+  if (!isCorrect) {
+    buttons[chosenIdx].className = 'option-btn wrong';
+    buttons[chosenIdx].disabled = true;
+  }
+  buttons[soal.ans].className = 'option-btn correct';
+  buttons[soal.ans].disabled = true;
+
+  const status = isCorrect ? 'correct' : 'wrong';
+  quizState.answers.push(status);
+  updateDot(quizState.currentIdx, status);
+  showFeedback(status, null);
+  revealNext();
+}
+
+// ---- TIMEOUT ----
+function handleTimeout() {
+  if (quizState.answered) return;
+  quizState.answered = true;
+
+  // Flash red
+  const flash = document.getElementById('timeoutFlash');
+  flash.classList.add('show');
+  setTimeout(() => flash.classList.remove('show'), 400);
+
+  const soal = quizState.soalList[quizState.currentIdx];
+  const buttons = document.querySelectorAll('.option-btn');
+  buttons.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === soal.ans) btn.classList.add('correct');
+  });
+
+  quizState.answers.push('timeout');
+  updateDot(quizState.currentIdx, 'timeout');
+  showFeedback('timeout', soal.opts[soal.ans]);
+  revealNext();
+}
+
+// ---- FEEDBACK ----
+function showFeedback(status, correctAns) {
+  const bar  = document.getElementById('feedbackBar');
+  const icon = document.getElementById('feedbackIcon');
+  const text = document.getElementById('feedbackText');
+
+  if (status === 'correct') {
+    bar.className  = 'feedback-bar correct-fb show';
+    icon.textContent = '✅';
+    text.textContent = 'Jawaban benar! Luar biasa! 🎉';
+  } else if (status === 'wrong') {
+    bar.className  = 'feedback-bar wrong-fb show';
+    icon.textContent = '❌';
+    text.textContent = 'Belum tepat. Jawaban benar sudah ditandai.';
+  } else {
+    bar.className  = 'feedback-bar timeout-fb show';
+    icon.textContent = '⏰';
+    text.textContent = `Waktu habis! Jawaban: ${correctAns}`;
+  }
+}
+
+// ---- SHOW NEXT BUTTON ----
+function revealNext() {
+  const btn = document.getElementById('btnNext');
+  btn.className = 'btn-next show';
+  btn.onclick   = nextQuestion;
+}
+
+// ---- NEXT QUESTION ----
+function nextQuestion() {
+  quizState.currentIdx++;
+  if (quizState.currentIdx >= quizState.soalList.length) {
+    showResult();
+  } else {
+    showQuestion();
+  }
+}
+
+// ---- SHOW RESULT ----
+function showResult() {
+  stopTimer();
+  const answers  = quizState.answers;
+  const total    = answers.length;
+  const correct  = answers.filter(a => a === 'correct').length;
+  const wrong    = answers.filter(a => a === 'wrong').length;
+  const timeout  = answers.filter(a => a === 'timeout').length;
+  const score    = Math.round((correct / total) * 100);
+  const timeTaken = Math.round((Date.now() - quizState.startTime) / 1000);
+
+  // Grade
+  let grade, gradeColor, msg;
+  if (score >= 90) { grade='A ⭐⭐⭐'; gradeColor='#f0c040'; msg='Luar biasa! Kamu Penguasa Rangka Sejati!'; }
+  else if (score >= 80) { grade='B ⭐⭐'; gradeColor='#6abf5e'; msg='Bagus sekali! Hampir sempurna!'; }
+  else if (score >= 70) { grade='C ⭐'; gradeColor='#60a0e0'; msg='Cukup baik! Kamu sudah lulus!'; }
+  else { grade='D'; gradeColor='#df7a7a'; msg='Belum lulus. Ayo coba lagi!'; }
+
+  const passed = score >= PASSING_SCORE;
+
+  // Build leaderboard — insert player
+  const playerRow = { name: 'Kamu 🌟', score, time: timeTaken, isMe: true };
+  const board = [...dummyBoard, playerRow].sort((a,b) => b.score - a.score || a.time - b.time);
+
+  // Score ring SVG
+  const circumference = 2 * Math.PI * 54;
+  const filled = circumference * (score / 100);
+  const scoreRingSvg = `
+    <svg width="140" height="140" viewBox="0 0 140 140" style="display:block">
+      <circle cx="70" cy="70" r="54" fill="none" stroke="rgba(200,160,110,0.15)" stroke-width="8"/>
+      <circle cx="70" cy="70" r="54" fill="none" stroke="${gradeColor}"
+        stroke-width="8" stroke-linecap="round"
+        stroke-dasharray="${circumference}"
+        stroke-dashoffset="${circumference - filled}"
+        transform="rotate(-90 70 70)"
+        style="transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)"/>
+    </svg>`;
+
+  // Leaderboard rows
+  const lbRows = board.map((p, i) => {
+    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i+1}`;
+    return `<div class="lb-row${p.isMe ? ' me' : ''}">
+      <span class="lb-rank">${medal}</span>
+      <span class="lb-name">${p.name}</span>
+      <span style="font-size:0.72rem;color:rgba(200,160,110,0.5);margin-right:4px">${p.time}s</span>
+      <span class="lb-score">${p.score}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('hasilContent').innerHTML = `
+    <div class="result-hero">
+      <div class="result-trophy">${score >= 70 ? '🏆' : '📖'}</div>
+      <div class="score-ring-wrap">
+        ${scoreRingSvg}
+        <div class="score-ring-center">
+          <div class="score-big">${score}</div>
+          <div class="score-label">NILAI</div>
+        </div>
+      </div>
+      <div class="result-grade" style="color:${gradeColor}">Nilai ${grade}</div>
+      <div class="result-msg">${msg}</div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-val" style="color:#4abf4a">${correct}</div>
+        <div class="stat-lbl">✅ BENAR</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" style="color:#bf4a4a">${wrong}</div>
+        <div class="stat-lbl">❌ SALAH</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" style="color:#aaa">${timeout}</div>
+        <div class="stat-lbl">⏰ HABIS</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val">${timeTaken}s</div>
+        <div class="stat-lbl">⏱ WAKTU</div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <span class="section-title">🏅 Peringkat Kelas</span>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="leaderboard-wrap">
+      <div class="lb-header">🏆 Leaderboard &nbsp;·&nbsp; ${quizState.soalKey === 'posttest' ? 'Posttest Akhir' : 'Misi ' + quizState.misiId}</div>
+      ${lbRows}
+    </div>
+
+    <div style="margin:12px 16px;display:flex;flex-direction:column;gap:10px">
+      ${!passed ? `<button class="btn btn-primary" onclick="startKuis(${quizState.misiId}, '${quizState.soalKey}', '${document.getElementById('kuisMisiLabel').textContent}', '${document.getElementById('kuisSubLabel').textContent}')">🔄 Coba Lagi</button>` : ''}
+      <button class="btn btn-secondary" onclick="goTo('screen-peta')" style="width:100%">← Kembali ke Peta</button>
+      ${passed && quizState.soalKey === 'posttest' ? `<button class="btn btn-primary" onclick="goTo('screen-finish')" style="width:100%">🎉 Lihat Hadiah!</button>` : ''}
+    </div>
+    <div style="height:16px"></div>
+  `;
+
+  goTo('screen-hasil');
+}
+
+// ---- HOOK MISI BUTTONS TO KUIS ----
+// Override renderMisi to wire up "Mulai Misi" button to startKuis
+const _origRenderMisi = renderMisi;
+window.renderMisi = function(misi) {
+  _origRenderMisi(misi);
+  const el = document.getElementById(misi.contentId);
+  if (!el) return;
+  // Wire primary button
+  const keysMap = { 1:'pretest', 2:'misi2', 3:'misi3', 4:'misi4', 5:'misi5' };
+  const soalKey = keysMap[misi.id];
+  el.querySelectorAll('.btn-primary').forEach(btn => {
+    btn.onclick = () => startKuis(misi.id, soalKey, `Misi ${misi.id}`, misi.title);
+  });
+  // Wire KUIS AR step item
+  el.querySelectorAll('.step-item').forEach(item => {
+    if (item.querySelector('.step-tag') && item.querySelector('.step-tag').textContent === 'KUIS AR') {
+      item.onclick = () => startKuis(misi.id, soalKey, `Misi ${misi.id}`, misi.title);
+    }
+  });
+};
+
+// Wire Rintangan Akhir posttest button
+document.querySelector('#screen-rintangan .btn-primary').onclick =
+  () => startKuis(null, 'posttest', 'Rintangan Akhir', 'Posttest · 10 Soal');
+
+// =============================================
+// MATERI ENGINE — Tahap 3
+// =============================================
+
+const materiData = {1: {'icon': '🔍', 'title': 'Kenali Rangka Tubuhku', 'sub': 'Rangka Tubuh Manusia', 'video_title': 'Rangka Tubuh Manusia — Kelas 6 SD', 'subtopik': [{'icon': '🦴', 'title': 'Apa itu Rangka?', 'body': 'Rangka adalah susunan tulang yang membentuk kerangka tubuh manusia.'}, {'icon': '📐', 'title': 'Jumlah Tulang', 'body': 'Manusia dewasa memiliki 206 tulang yang saling berhubungan.'}, {'icon': '🗂️', 'title': 'Bagian Utama', 'body': 'Rangka dibagi menjadi rangka aksial dan rangka apendikular.'}, {'icon': '💪', 'title': 'Fungsi Rangka', 'body': 'Menopang tubuh, melindungi organ, dan memungkinkan gerak.'}]}, 2: {'icon': '💀', 'title': 'Rangka Kepala', 'sub': 'Tengkorak & Tulang Wajah', 'video_title': 'Animasi Rangka Kepala — Tengkorak', 'subtopik': [{'icon': '🧠', 'title': 'Tengkorak', 'body': 'Tengkorak terdiri dari 22 tulang yang melindungi otak.'}, {'icon': '😬', 'title': 'Tulang Wajah', 'body': 'Ada 14 tulang wajah termasuk rahang atas dan bawah.'}, {'icon': '🦷', 'title': 'Mandibula', 'body': 'Rahang bawah (mandibula) adalah satu-satunya tulang tengkorak yang bisa bergerak.'}, {'icon': '👂', 'title': 'Tulang Kecil', 'body': 'Telinga tengah memiliki 3 tulang terkecil: martil, landasan, dan sanggurdi.'}]}, 3: {'icon': '🦴', 'title': 'Rangka Badan', 'sub': 'Tulang Dada & Tulang Belakang', 'video_title': 'Animasi Rangka Badan — Toraks', 'subtopik': [{'icon': '🏹', 'title': 'Tulang Belakang', 'body': 'Terdiri dari 33 ruas tulang: 7 servikal, 12 torakal, 5 lumbal, 5 sakral, 4 koksigis.'}, {'icon': '🛡️', 'title': 'Tulang Rusuk', 'body': '12 pasang tulang rusuk membentuk rongga dada pelindung jantung dan paru-paru.'}, {'icon': '⚔️', 'title': 'Tulang Dada', 'body': 'Sternum (tulang dada) menghubungkan tulang rusuk di bagian depan.'}, {'icon': '🔗', 'title': 'Rongga Dada', 'body': 'Rongga dada melindungi jantung, paru-paru, dan pembuluh darah besar.'}]}, 4: {'icon': '🦾', 'title': 'Rangka Anggota Gerak', 'sub': 'Tangan & Kaki', 'video_title': 'Animasi Rangka Anggota Gerak', 'subtopik': [{'icon': '💪', 'title': 'Anggota Gerak Atas', 'body': 'Humerus (lengan atas), radius & ulna (lengan bawah), karpal, metakarpal, falang.'}, {'icon': '🦵', 'title': 'Anggota Gerak Bawah', 'body': 'Femur (paha), patela (lutut), tibia & fibula (betis), tarsal, metatarsal, falang.'}, {'icon': '🔄', 'title': 'Jenis Sendi', 'body': 'Sendi peluru (bahu), engsel (siku & lutut), putar (leher), geser (pergelangan).'}, {'icon': '🦶', 'title': 'Fungsi Gerak', 'body': 'Tulang anggota gerak memungkinkan kita berjalan, berlari, menggenggam, dan menulis.'}]}, 5: {'icon': '📚', 'title': 'Fungsi Rangka', 'sub': 'Peran Tulang bagi Tubuh', 'video_title': 'Animasi Fungsi Rangka Tubuh Manusia', 'subtopik': [{'icon': '🛡️', 'title': 'Proteksi', 'body': 'Melindungi organ vital: tengkorak→otak, rusuk→jantung & paru, panggul→organ reproduksi.'}, {'icon': '🏗️', 'title': 'Penyangga', 'body': 'Rangka menopang seluruh berat tubuh dan memberi bentuk postur tubuh kita.'}, {'icon': '🩸', 'title': 'Hematopoiesis', 'body': 'Sumsum tulang merah memproduksi sel darah merah, putih, dan trombosit.'}, {'icon': '⚗️', 'title': 'Penyimpanan Mineral', 'body': 'Tulang menyimpan kalsium dan fosfor sebagai cadangan mineral tubuh.'}]}};
+
+// Tabs per misi: ['materi', 'video', 'kuis']
+const misiTabs = {};
+
+function initMisiTabs(misiId) {
+  if (!misiTabs[misiId]) misiTabs[misiId] = 'materi';
+}
+
+function renderMateriScreen(misiId) {
+  const m = materiData[misiId];
+  if (!m) return;
+  const contentId = 'misi' + misiId + 'Content';
+  const el = document.getElementById(contentId);
+  if (!el) return;
+
+  // Build subtopik cards HTML
+  const skCards = m.subtopik.map(sk => `
+    <div class="subtopik-card">
+      <span class="sk-icon">${sk.icon}</span>
+      <div class="sk-title">${sk.title}</div>
+      <div class="sk-body">${sk.body}</div>
+    </div>`).join('');
+
+  const keysMap = {1:'pretest',2:'misi2',3:'misi3',4:'misi4',5:'misi5'};
+  const soalKey = keysMap[misiId];
+
+  el.innerHTML = `
+    <!-- NAV TABS -->
+    <div class="step-nav" id="stepNav${misiId}">
+      <button class="step-nav-btn active" id="tab${misiId}_materi"
+        onclick="switchTab(${misiId},'materi')">📖 Materi</button>
+      <button class="step-nav-btn" id="tab${misiId}_video"
+        onclick="switchTab(${misiId},'video')">▶ Video</button>
+      <button class="step-nav-btn" id="tab${misiId}_kuis"
+        onclick="openARKuis(${misiId},'${soalKey}','${m.title}')">📷 Kuis AR</button>
+    </div>
+
+    <!-- PAGE: MATERI -->
+    <div class="materi-page active" id="page${misiId}_materi">
+      <div class="materi-hero">
+        <div class="materi-hero-banner">
+          <div class="materi-hero-icon">${m.icon}</div>
+          <div class="materi-hero-title">${m.title}</div>
+          <div class="materi-hero-sub">${m.sub}</div>
+        </div>
+      </div>
+
+      <div class="sec-label">📋 Rangkuman Materi</div>
+      <div class="subtopik-grid stagger">${skCards}</div>
+
+      <div style="margin:12px 16px;display:flex;flex-direction:column;gap:8px">
+        <button class="btn btn-secondary" style="width:100%"
+          onclick="switchTab(${misiId},'video')">▶ Tonton Video →</button>
+      </div>
+      <div style="height:16px"></div>
+    </div>
+
+    <!-- PAGE: VIDEO -->
+    <div class="materi-page" id="page${misiId}_video">
+      <div class="materi-hero">
+        <div class="materi-hero-banner">
+          <div class="materi-hero-icon">▶️</div>
+          <div class="materi-hero-title">Video Pembelajaran</div>
+          <div class="materi-hero-sub">${m.video_title}</div>
+        </div>
+      </div>
+
+      <div class="sec-label">🎬 Video Animasi</div>
+
+      <!-- Video placeholder -->
+      <div class="video-placeholder" id="vidPlaceholder${misiId}"
+        onclick="showToast('🎬 Tempel link YouTube di sini nanti!')">
+        <div class="video-thumb-overlay"></div>
+        <div class="video-badge">▶ VIDEO PEMBELAJARAN</div>
+        <div class="play-btn-wrap">
+          <div class="play-circle">▶</div>
+          <div class="play-label">Klik untuk memutar video</div>
+        </div>
+      </div>
+
+      <!-- Input link YouTube (untuk pengembang) -->
+      <div style="width:calc(100% - 32px);margin:4px 16px;display:flex;gap:6px">
+        <input type="text" id="ytInput${misiId}" placeholder="Tempel link YouTube di sini..."
+          style="flex:1;padding:8px 10px;background:rgba(0,0,0,0.3);border:1px solid rgba(200,160,110,0.25);border-radius:8px;color:var(--cream);font-size:0.78rem;outline:none"/>
+        <button onclick="setYouTube(${misiId})"
+          style="padding:8px 12px;background:rgba(240,180,41,0.15);border:1px solid rgba(240,180,41,0.35);border-radius:8px;color:var(--gold);font-size:0.78rem;font-weight:700;cursor:pointer;white-space:nowrap">
+          Set ▶
+        </button>
+      </div>
+
+      <div class="sec-label">💬 Komentarku</div>
+      <div class="komentar-wrap">
+        <div class="komentar-label">✏️ Tulis pendapatmu tentang video ini:</div>
+        <textarea class="komentar-field" id="komentar${misiId}"
+          placeholder="Video ini menurutku...&#10;Yang paling menarik adalah..."></textarea>
+        <button class="komentar-save" onclick="saveKomentar(${misiId})">💾 Simpan Komentar</button>
+      </div>
+
+      <div style="margin:12px 16px;display:flex;flex-direction:column;gap:8px">
+        <button class="btn btn-primary" style="width:100%"
+          onclick="startKuis(${misiId},'${soalKey}','Misi ${misiId}','${m.title}')">
+          📷 Lanjut ke Kuis AR →
+        </button>
+        <button class="btn btn-back" style="width:100%;text-align:center;justify-content:center"
+          onclick="switchTab(${misiId},'materi')">← Kembali ke Materi</button>
+      </div>
+      <div style="height:16px"></div>
+    </div>
+  `;
+
+  // Restore saved komentar
+  const saved = localStorage.getItem('komentar_misi_' + misiId);
+  if (saved) {
+    const ta = document.getElementById('komentar' + misiId);
+    if (ta) ta.value = saved;
+  }
+
+  // Re-trigger stagger animation
+  el.querySelectorAll('.stagger').forEach(sg => {
+    sg.querySelectorAll(':scope > *').forEach((child, i) => {
+      child.style.animation = 'none';
+      void child.offsetWidth;
+      child.style.animationDelay = (0.04 + i * 0.05) + 's';
+      child.style.animation = '';
+    });
+  });
+}
+
+function switchTab(misiId, tab) {
+  // Update tab buttons
+  ['materi','video'].forEach(t => {
+    const btn = document.getElementById('tab' + misiId + '_' + t);
+    if (btn) btn.className = 'step-nav-btn' + (t === tab ? ' active' : '');
+  });
+  // Show/hide pages
+  ['materi','video'].forEach(t => {
+    const pg = document.getElementById('page' + misiId + '_' + t);
+    if (pg) pg.className = 'materi-page' + (t === tab ? ' active' : '');
+  });
+  // Scroll to top
+  const el = document.getElementById('misi' + misiId + 'Content');
+  if (el) el.scrollTop = 0;
+}
+
+function setYouTube(misiId) {
+  const input = document.getElementById('ytInput' + misiId);
+  if (!input) return;
+  let url = input.value.trim();
+  // Extract video ID
+  let videoId = '';
+  const m1 = url.match(/[?&]v=([^&]+)/);
+  const m2 = url.match(/youtu\.be\/([^?]+)/);
+  const m3 = url.match(/embed\/([^?]+)/);
+  if (m1) videoId = m1[1];
+  else if (m2) videoId = m2[1];
+  else if (m3) videoId = m3[1];
+  if (!videoId) { showToast('⚠️ Link YouTube tidak valid!'); return; }
+
+  const placeholder = document.getElementById('vidPlaceholder' + misiId);
+  if (placeholder) {
+    placeholder.outerHTML = `
+      <div class="video-embed" id="vidPlaceholder${misiId}">
+        <iframe src="https://www.youtube.com/embed/${videoId}?rel=0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen></iframe>
+      </div>`;
+    localStorage.setItem('yt_misi_' + misiId, videoId);
+    showToast('✅ Video berhasil dimuat!');
+  }
+}
+
+function saveKomentar(misiId) {
+  const ta = document.getElementById('komentar' + misiId);
+  if (!ta || !ta.value.trim()) { showToast('⚠️ Tulis komentar dulu ya!'); return; }
+  localStorage.setItem('komentar_misi_' + misiId, ta.value.trim());
+  showToast('💾 Komentar tersimpan! ✅');
+}
+
+// ── Override renderMisi to use new materi engine ──
+window.renderMisi = function(misi) {
+  const el = document.getElementById(misi.contentId);
+  if (!el || el.dataset.rendered) return;
+  el.dataset.rendered = '1';
+  renderMateriScreen(misi.id);
+  // Wire Kuis AR step items (for older step-based views if any)
+  const keysMap = {1:'pretest',2:'misi2',3:'misi3',4:'misi4',5:'misi5'};
+};
+
+// Restore saved YouTube videos on load
+window.addEventListener('load', () => {
+  [1,2,3,4,5].forEach(id => {
+    const vid = localStorage.getItem('yt_misi_' + id);
+    if (vid) {
+      const el = document.getElementById('vidPlaceholder' + id);
+      if (el) {
+        el.outerHTML = `<div class="video-embed" id="vidPlaceholder${id}">
+          <iframe src="https://www.youtube.com/embed/${vid}?rel=0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen></iframe>
+        </div>`;
+      }
+    }
+  });
+});
+
+
+// =============================================
+// LOCK / UNLOCK SYSTEM
+// =============================================
+
+// Progress state — simpan di localStorage
+// progress.completed = array misiId yang sudah lulus (score >= passing)
+// Urutan unlock: pretest(1) → misi2 → misi3 → misi4 → misi5 → posttest
+
+const MISI_ORDER = [
+  { id: 1,    key: 'pretest',  label: 'Misi 1'  },
+  { id: 2,    key: 'misi2',   label: 'Misi 2'  },
+  { id: 3,    key: 'misi3',   label: 'Misi 3'  },
+  { id: 4,    key: 'misi4',   label: 'Misi 4'  },
+  { id: 5,    key: 'misi5',   label: 'Misi 5'  },
+  { id: 'pt', key: 'posttest',label: 'Rintangan Akhir' },
+];
+
+function getProgress() {
+  try {
+    return JSON.parse(localStorage.getItem('skeloma_progress') || '{"completed":[]}');
+  } catch(e) { return { completed: [] }; }
+}
+
+function saveProgress(prog) {
+  localStorage.setItem('skeloma_progress', JSON.stringify(prog));
+}
+
+function isCompleted(misiId) {
+  return getProgress().completed.includes(String(misiId));
+}
+
+function isUnlocked(misiId) {
+  // Misi 1 selalu terbuka
+  if (String(misiId) === '1') return true;
+  const order = MISI_ORDER.map(m => String(m.id));
+  const idx = order.indexOf(String(misiId));
+  if (idx <= 0) return true;
+  // Harus selesaikan misi sebelumnya
+  return isCompleted(order[idx - 1]);
+}
+
+function markCompleted(misiId, score) {
+  if (score < PASSING_SCORE) return false;
+  const prog = getProgress();
+  const sid = String(misiId === null ? 'pt' : misiId);
+  if (!prog.completed.includes(sid)) {
+    prog.completed.push(sid);
+    saveProgress(prog);
+  }
+  return true;
+}
+
+// ── Refresh tampilan kartu misi di peta ──
+function refreshPeta() {
+  const cardMap = {
+    1: 'misiCard1', 2: 'misiCard2', 3: 'misiCard3',
+    4: 'misiCard4', 5: 'misiCard5', 'pt': 'misiCardPt'
+  };
+  const dotMap = { 1:0, 2:1, 3:2, 4:3, 5:4, 'pt':5 };
+
+  MISI_ORDER.forEach(m => {
+    const card = document.getElementById('misiCard' + (m.id === 'pt' ? 'Pt' : m.id));
+    const dot  = document.getElementById('dot-map-' + m.id);
+    if (!card) return;
+
+    const done   = isCompleted(m.id);
+    const unlock = isUnlocked(m.id);
+
+    // Update card class
+    card.classList.remove('locked','completed','unlock-anim');
+    if (done) {
+      card.classList.add('completed');
+      card.querySelector('.card-status').textContent = '✅';
+    } else if (!unlock) {
+      card.classList.add('locked');
+      card.querySelector('.card-status').textContent = '🔒';
+    } else {
+      card.querySelector('.card-status').textContent = '▶';
+    }
+
+    // Update click handler
+    card.onclick = unlock ? card._unlockHandler : () => showToast('🔒 Selesaikan misi sebelumnya dulu!');
+
+    // Update map dot
+    if (dot) {
+      dot.className = 'path-node' +
+        (done ? ' done' : unlock && !done ? ' current' : ' locked-node');
+    }
+  });
+
+  // Update score counter
+  const completed = getProgress().completed.length;
+  const total = MISI_ORDER.length;
+  const scoreEl = document.getElementById('scoreLabel');
+  if (scoreEl) scoreEl.textContent = completed + '/' + total;
+
+  // Update progress bar
+  const fill = document.getElementById('petaProgressFill');
+  if (fill) fill.style.width = Math.round((completed / total) * 100) + '%';
+}
+
+// ── Patch showResult to call markCompleted ──
+const _origShowResult = showResult;
+showResult = function() {
+  _origShowResult();
+  // After result rendered, check score and mark
+  const answers  = quizState.answers;
+  const total    = answers.length;
+  const correct  = answers.filter(a => a === 'correct').length;
+  const score    = Math.round((correct / total) * 100);
+  const misiId   = quizState.misiId === null ? 'pt' : quizState.misiId;
+
+  const justPassed = markCompleted(misiId, score);
+
+  if (justPassed) {
+    // Find next misi
+    const order = MISI_ORDER.map(m => String(m.id));
+    const idx   = order.indexOf(String(misiId));
+    const next  = MISI_ORDER[idx + 1];
+
+    // Add unlock message to hasil screen
+    setTimeout(() => {
+      const hc = document.getElementById('hasilContent');
+      if (!hc || !next) return;
+      const msg = document.createElement('div');
+      msg.className = 'unlock-anim';
+      msg.style.cssText = 'margin:0 16px 12px;padding:12px 14px;border-radius:10px;background:rgba(74,191,74,0.12);border:1.5px solid rgba(74,191,74,0.3);display:flex;align-items:center;gap:10px;font-size:0.85rem;font-weight:700;color:#7adf7a';
+      msg.innerHTML = '🔓 <span>' + next.label + ' berhasil dibuka!</span>';
+      hc.insertBefore(msg, hc.firstChild);
+    }, 400);
+  }
+
+  refreshPeta();
+};
+
+// ── Wire map path nodes with IDs ──
+function buildMapNodes() {
+  const container = document.querySelector('.map-path');
+  if (!container) return;
+  const nodes = container.querySelectorAll('.path-node');
+  const ids = [1, 2, 3, 4, 5, 'pt', 'finish'];
+  nodes.forEach((node, i) => {
+    if (ids[i] !== undefined) node.id = 'dot-map-' + ids[i];
+  });
+}
+
+// ── Wire card IDs and handlers ──
+function wireCardHandlers() {
+  const pairs = [
+    { cardId: 'misiCard1',  handler: () => goTo('screen-misi1'),      misiId: 1   },
+    { cardId: 'misiCard2',  handler: () => goTo('screen-misi2'),      misiId: 2   },
+    { cardId: 'misiCard3',  handler: () => goTo('screen-misi3'),      misiId: 3   },
+    { cardId: 'misiCard4',  handler: () => goTo('screen-misi4'),      misiId: 4   },
+    { cardId: 'misiCard5',  handler: () => goTo('screen-misi5'),      misiId: 5   },
+    { cardId: 'misiCardPt', handler: () => goTo('screen-rintangan'),  misiId: 'pt'},
+  ];
+  pairs.forEach(p => {
+    const card = document.getElementById(p.cardId);
+    if (card) card._unlockHandler = p.handler;
+  });
+}
+
+// ── Init on peta screen visit ──
+const _origGoTo = goTo;
+goTo = function(screenId) {
+  _origGoTo(screenId);
+  if (screenId === 'screen-peta') {
+    buildMapNodes();
+    wireCardHandlers();
+    refreshPeta();
+  }
+};
+
+// Also init when page loads if peta is active
+document.addEventListener('DOMContentLoaded', () => {
+  buildMapNodes();
+  wireCardHandlers();
+  refreshPeta();
+});
+
+// DEV HELPER: reset semua progress (bisa dipanggil dari console)
+window.resetProgress = function() {
+  localStorage.removeItem('skeloma_progress');
+  refreshPeta();
+  showToast('🔄 Progress direset!');
+};
+
+</script>
+
+<script>
+// =============================================
+// AR SYSTEM — MindAR.js + A-Frame
+// Image marker tracking → render .glb model
+// =============================================
+
+const ARSystem = {
+  misiId:      null,
+  soalKey:     null,
+  misiTitle:   null,
+  detected:    false,
+  quizStarted: false,
+  qIdx:        0,
+  answers:     [],
+  soalList:    [],
+  timerSecs:   15,
+  timerLeft:   15,
+  timerTick:   null,
+
+  // ── Per-misi config ───────────────────────────────────────────
+  // PANDUAN PENGEMBANG:
+  //   1. Siapkan gambar marker (JPG/PNG) untuk setiap misi
+  //   2. Compile ke .mind di: https://hiukim.github.io/mind-ar-js-doc/tools/compile
+  //   3. Letakkan file .mind + .glb di folder sesuai path di bawah
+  //   4. Struktur folder yang direkomendasikan:
+  //      /markers/misi1.mind  /markers/misi2.mind  dst
+  //      /models/misi1.glb   /models/misi2.glb    dst
+  //
+  // glbScale  : sesuaikan ukuran model di kamera (coba 0.1 ~ 0.3)
+  // glbPos    : posisi model di atas marker "x y z" (y=ketinggian)
+  // glbRot    : rotasi awal model "-90 0 0" untuk kebanyakan .glb
+  config: {
+    1: { mindFile:'markers/misi1.mind', glbFile:'models/misi1.glb',
+         glbScale:'0.15 0.15 0.15', glbPos:'0 0.1 0', glbRot:'-90 0 0',
+         markerEmoji:'🦴', markerLabel:'Rangka Tubuh Manusia',
+         markerHint:'Cetak gambar rangka tubuh penuh & arahkan kamera' },
+    2: { mindFile:'markers/misi2.mind', glbFile:'models/misi2.glb',
+         glbScale:'0.18 0.18 0.18', glbPos:'0 0.1 0', glbRot:'-90 0 0',
+         markerEmoji:'💀', markerLabel:'Rangka Kepala / Tengkorak',
+         markerHint:'Cetak gambar tengkorak & arahkan kamera' },
+    3: { mindFile:'markers/misi3.mind', glbFile:'models/misi3.glb',
+         glbScale:'0.15 0.15 0.15', glbPos:'0 0.1 0', glbRot:'-90 0 0',
+         markerEmoji:'🫀', markerLabel:'Rangka Badan & Tulang Dada',
+         markerHint:'Cetak gambar rangka badan & arahkan kamera' },
+    4: { mindFile:'markers/misi4.mind', glbFile:'models/misi4.glb',
+         glbScale:'0.15 0.15 0.15', glbPos:'0 0.1 0', glbRot:'-90 0 0',
+         markerEmoji:'🦾', markerLabel:'Anggota Gerak Tangan & Kaki',
+         markerHint:'Cetak gambar anggota gerak & arahkan kamera' },
+    5: { mindFile:'markers/misi5.mind', glbFile:'models/misi5.glb',
+         glbScale:'0.15 0.15 0.15', glbPos:'0 0.1 0', glbRot:'-90 0 0',
+         markerEmoji:'📚', markerLabel:'Fungsi Rangka Tubuh',
+         markerHint:'Cetak gambar fungsi rangka & arahkan kamera' },
+  },
+
+  // Fallback SVG skeletons (shown when .glb belum ada)
+  svgMap: {
+    1:`<ellipse cx="80" cy="22" rx="18" ry="18" fill="none" stroke="#f0b429" stroke-width="2.5"/>
+       <line x1="80" y1="40" x2="80" y2="100" stroke="#f0b429" stroke-width="2.5"/>
+       <line x1="80" y1="55" x2="44"  y2="90"  stroke="#f0b429" stroke-width="2"/>
+       <line x1="80" y1="55" x2="116" y2="90"  stroke="#f0b429" stroke-width="2"/>
+       <line x1="44" y1="90" x2="38"  y2="130" stroke="#f0b429" stroke-width="1.8"/>
+       <line x1="116" y1="90" x2="122" y2="130" stroke="#f0b429" stroke-width="1.8"/>
+       <line x1="80" y1="100" x2="55"  y2="155" stroke="#f0b429" stroke-width="2.2"/>
+       <line x1="80" y1="100" x2="105" y2="155" stroke="#f0b429" stroke-width="2.2"/>
+       <line x1="55"  y1="155" x2="52"  y2="192" stroke="#f0b429" stroke-width="2"/>
+       <line x1="105" y1="155" x2="108" y2="192" stroke="#f0b429" stroke-width="2"/>
+       <circle cx="80" cy="22" r="3" fill="#f0b429"/>
+       <text x="80" y="210" text-anchor="middle" fill="rgba(240,180,41,.7)" font-size="9" font-weight="bold">RANGKA TUBUH — 206 tulang</text>`,
+    2:`<ellipse cx="80" cy="38" rx="32" ry="36" fill="none" stroke="#f0b429" stroke-width="2.5"/>
+       <ellipse cx="80" cy="38" rx="18" ry="20" fill="none" stroke="rgba(240,180,41,.3)" stroke-width="1.5"/>
+       <line x1="48" y1="38" x2="112" y2="38" stroke="#f0b429" stroke-width="1" stroke-dasharray="3 2"/>
+       <line x1="80" y1="2"  x2="80"  y2="74" stroke="#f0b429" stroke-width="1" stroke-dasharray="3 2"/>
+       <circle cx="80" cy="38" r="6" fill="#f0b429"/>
+       <text x="80" y="100" text-anchor="middle" fill="#f0b429" font-size="11" font-weight="bold">TENGKORAK</text>
+       <text x="80" y="116" text-anchor="middle" fill="rgba(240,180,41,.6)" font-size="8">22 tulang · 1 bergerak (mandibula)</text>`,
+    3:`<line x1="80" y1="8"   x2="80"  y2="165" stroke="#f0b429" stroke-width="3"/>
+       <line x1="58" y1="18"  x2="102" y2="18"  stroke="#f0b429" stroke-width="2.5"/>
+       <line x1="34" y1="32"  x2="80"  y2="40"  stroke="#f0b429" stroke-width="2"/>
+       <line x1="126" y1="32" x2="80"  y2="40"  stroke="#f0b429" stroke-width="2"/>
+       <line x1="33" y1="50"  x2="80"  y2="55"  stroke="#f0b429" stroke-width="2"/>
+       <line x1="127" y1="50" x2="80"  y2="55"  stroke="#f0b429" stroke-width="2"/>
+       <line x1="33" y1="68"  x2="80"  y2="70"  stroke="#f0b429" stroke-width="2"/>
+       <line x1="127" y1="68" x2="80"  y2="70"  stroke="#f0b429" stroke-width="2"/>
+       <line x1="36" y1="86"  x2="80"  y2="86"  stroke="#f0b429" stroke-width="2"/>
+       <line x1="124" y1="86" x2="80"  y2="86"  stroke="#f0b429" stroke-width="2"/>
+       <line x1="38" y1="104" x2="80"  y2="102" stroke="#f0b429" stroke-width="2"/>
+       <line x1="122" y1="104" x2="80" y2="102" stroke="#f0b429" stroke-width="2"/>
+       <text x="80" y="188" text-anchor="middle" fill="#f0b429" font-size="10" font-weight="bold">RANGKA BADAN</text>
+       <text x="80" y="202" text-anchor="middle" fill="rgba(240,180,41,.6)" font-size="8">12 pasang rusuk · 33 ruas tulang belakang</text>`,
+    4:`<line x1="80" y1="8"   x2="80"  y2="55"  stroke="#f0b429" stroke-width="2.5"/>
+       <line x1="22" y1="30"  x2="138" y2="30"  stroke="#f0b429" stroke-width="2.5"/>
+       <line x1="22" y1="30"  x2="12"  y2="90"  stroke="#f0b429" stroke-width="2.2"/>
+       <line x1="138" y1="30" x2="148" y2="90"  stroke="#f0b429" stroke-width="2.2"/>
+       <line x1="12" y1="90"  x2="8"   y2="142" stroke="#f0b429" stroke-width="1.8"/>
+       <line x1="148" y1="90" x2="152" y2="142" stroke="#f0b429" stroke-width="1.8"/>
+       <line x1="80" y1="55"  x2="52"  y2="118" stroke="#f0b429" stroke-width="2.5"/>
+       <line x1="80" y1="55"  x2="108" y2="118" stroke="#f0b429" stroke-width="2.5"/>
+       <line x1="52" y1="118" x2="48"  y2="175" stroke="#f0b429" stroke-width="2.2"/>
+       <line x1="108" y1="118" x2="112" y2="175" stroke="#f0b429" stroke-width="2.2"/>
+       <circle cx="22"  cy="30"  r="5" fill="none" stroke="#f0b429" stroke-width="1.5"/>
+       <circle cx="138" cy="30"  r="5" fill="none" stroke="#f0b429" stroke-width="1.5"/>
+       <circle cx="52"  cy="118" r="5" fill="none" stroke="#f0b429" stroke-width="1.5"/>
+       <circle cx="108" cy="118" r="5" fill="none" stroke="#f0b429" stroke-width="1.5"/>
+       <text x="80" y="198" text-anchor="middle" fill="#f0b429" font-size="9" font-weight="bold">ANGGOTA GERAK</text>
+       <text x="80" y="212" text-anchor="middle" fill="rgba(240,180,41,.6)" font-size="8">Humerus · Femur · Tibia · dll</text>`,
+    5:`<ellipse cx="80" cy="20" rx="14" ry="14" fill="none" stroke="#f0b429" stroke-width="2"/>
+       <line x1="80" y1="34"  x2="80"  y2="90"  stroke="#f0b429" stroke-width="2.5"/>
+       <line x1="80" y1="52"  x2="46"  y2="84"  stroke="#f0b429" stroke-width="2"/>
+       <line x1="80" y1="52"  x2="114" y2="84"  stroke="#f0b429" stroke-width="2"/>
+       <line x1="80" y1="90"  x2="58"  y2="148" stroke="#f0b429" stroke-width="2.2"/>
+       <line x1="80" y1="90"  x2="102" y2="148" stroke="#f0b429" stroke-width="2.2"/>
+       <ellipse cx="69" cy="58" rx="10" ry="8" fill="rgba(240,80,80,.18)"  stroke="rgba(240,80,80,.6)" stroke-width="1.5"/>
+       <ellipse cx="91" cy="65" rx="8"  ry="10" fill="rgba(80,160,240,.12)" stroke="rgba(80,160,240,.5)" stroke-width="1.2"/>
+       <circle  cx="80" cy="78" r="5"  fill="rgba(240,180,41,.15)" stroke="#f0b429" stroke-width="1"/>
+       <text x="80" y="173" text-anchor="middle" fill="#f0b429" font-size="9" font-weight="bold">FUNGSI RANGKA</text>
+       <text x="80" y="187" text-anchor="middle" fill="rgba(240,180,41,.6)" font-size="8">Proteksi · Gerak · Hematopoiesis · Mineral</text>`,
+  },
+
+  // ── Open AR screen ─────────────────────────────────────────────
+  open(misiId, soalKey, misiTitle) {
+    this.misiId      = misiId;
+    this.soalKey     = soalKey;
+    this.misiTitle   = misiTitle;
+    this.detected    = false;
+    this.quizStarted = false;
+    this.qIdx        = 0;
+    this.answers     = [];
+    this.soalList    = shuffle([...(soalBank[soalKey] || [])]).slice(0, 5);
+
+    const cfg = this.config[misiId] || this.config[1];
+
+    // Show screen
+    const scr = document.getElementById('screen-ar');
+    scr.style.display = 'block';
+
+    // Update UI
+    document.getElementById('arTitle').textContent       = '📷 Kuis AR · ' + misiTitle;
+    document.getElementById('arMarkerThumb').textContent = cfg.markerEmoji;
+    document.getElementById('arMarkerName').textContent  = cfg.markerLabel;
+
+    // Reset state
+    this._resetUI();
+    document.getElementById('arPerm').style.display = 'flex';
+  },
+
+  _resetUI() {
+    document.getElementById('arPerm').style.display        = 'flex';
+    document.getElementById('arMarkerInfo').style.display  = 'none';
+    document.getElementById('arModelStatus').style.display = 'none';
+    document.getElementById('arQuiz').classList.remove('show');
+    document.getElementById('arStatus').className  = 'ar-status';
+    document.getElementById('arStatus').textContent = '📷 Arahkan ke gambar marker rangka';
+    ['arC1','arC2','arC3','arC4'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('detected');
+    });
+  },
+
+  // ── Start camera + load MindAR ──────────────────────────────────
+  async startCamera() {
+    document.getElementById('arPerm').style.display       = 'none';
+    document.getElementById('arMarkerInfo').style.display = 'block';
+    document.getElementById('arModelStatus').style.display= 'flex';
+    document.getElementById('arModelStatusText').textContent = 'Memuat library AR...';
+
+    try {
+      // Load A-Frame + MindAR from CDN
+      await this._loadScripts([
+        'https://cdn.jsdelivr.net/npm/aframe@1.4.2/dist/aframe.min.js',
+        'https://cdn.jsdelivr.net/npm/mind-ar@1.2.2/dist/mindar-image-aframe.prod.js'
+      ]);
+
+      if (typeof AFRAME !== 'undefined') {
+        document.getElementById('arModelStatusText').textContent = 'Membangun scene AR...';
+        this._buildAFrameScene();
+      } else {
+        throw new Error('AFRAME not loaded');
+      }
+    } catch(e) {
+      console.warn('MindAR/AFrame load failed, using fallback camera:', e);
+      document.getElementById('arModelStatus').style.display = 'none';
+      this._startFallbackCamera();
+    }
+  },
+
+  // ── Load scripts sequentially ───────────────────────────────────
+  _loadScripts(urls) {
+    return urls.reduce((chain, url) => chain.then(() => new Promise((resolve) => {
+      if (document.querySelector(`script[src="${url}"]`)) { resolve(); return; }
+      const s = document.createElement('script');
+      s.src     = url;
+      s.onload  = resolve;
+      s.onerror = () => { console.warn('Script load failed:', url); resolve(); };
+      document.head.appendChild(s);
+    })), Promise.resolve());
+  },
+
+  // ── Build real A-Frame + MindAR scene ───────────────────────────
+  // CATATAN: Saat deploy, pastikan:
+  //   1. File .mind sudah ada di path markers/misiX.mind
+  //   2. File .glb sudah ada di path models/misiX.glb
+  //   3. Server bisa serve file statis (tidak bisa dibuka langsung via file://)
+  _buildAFrameScene() {
+    const cfg   = this.config[this.misiId] || this.config[1];
+    const wrap  = document.getElementById('arSceneWrap');
+    wrap.innerHTML = '';
+
+    document.getElementById('arModelStatusText').textContent = 'Menginisialisasi kamera AR...';
+
+    // Destroy existing AFRAME scene if any
+    const oldScene = document.getElementById('arAScene');
+    if (oldScene) oldScene.parentNode.removeChild(oldScene);
+
+    const sceneEl = document.createElement('a-scene');
+    sceneEl.id = 'arAScene';
+    sceneEl.setAttribute('mindar-image',
+      `imageTargetSrc: ${cfg.mindFile}; autoStart: true; uiLoading: no; uiError: no; uiScanning: no;`);
+    sceneEl.setAttribute('color-space',   'sRGB');
+    sceneEl.setAttribute('renderer',      'colorManagement: true, physicallyCorrectLights: true');
+    sceneEl.setAttribute('vr-mode-ui',    'enabled: false');
+    sceneEl.setAttribute('device-orientation-permission-ui', 'enabled: false');
+    sceneEl.setAttribute('embedded', '');
+    sceneEl.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+
+    // Assets
+    const assets = document.createElement('a-assets');
+    const asset  = document.createElement('a-asset-item');
+    asset.id  = 'glbModel';
+    asset.setAttribute('src', cfg.glbFile);
+    assets.appendChild(asset);
+
+    // Camera
+    const cam = document.createElement('a-camera');
+    cam.setAttribute('position', '0 0 0');
+    cam.setAttribute('look-controls', 'enabled: false');
+
+    // Target entity (appears on marker)
+    const target = document.createElement('a-entity');
+    target.id = 'arTarget';
+    target.setAttribute('mindar-image-target', 'targetIndex: 0');
+
+    // 3D model
+    const model = document.createElement('a-gltf-model');
+    model.id = 'arGltfModel';
+    model.setAttribute('src',      '#glbModel');
+    model.setAttribute('position', cfg.glbPos);
+    model.setAttribute('scale',    cfg.glbScale);
+    model.setAttribute('rotation', cfg.glbRot);
+    // Slow rotation animation
+    model.setAttribute('animation',
+      'property: rotation; to: -90 360 0; loop: true; dur: 10000; easing: linear');
+
+    target.appendChild(model);
+    sceneEl.appendChild(assets);
+    sceneEl.appendChild(cam);
+    sceneEl.appendChild(target);
+    wrap.appendChild(sceneEl);
+
+    // ── Wire events ──
+    sceneEl.addEventListener('loaded', () => {
+      document.getElementById('arModelStatus').style.display = 'none';
+      document.getElementById('arStatus').textContent = '📷 Arahkan ke marker rangka';
+    });
+
+    sceneEl.addEventListener('targetFound', () => this._onMarkerFound());
+    sceneEl.addEventListener('targetLost',  () => {
+      if (!this.quizStarted) {
+        document.getElementById('arStatus').textContent = '🔍 Marker hilang — cari lagi...';
+        document.getElementById('arStatus').className  = 'ar-status';
+        ['arC1','arC2','arC3','arC4'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.remove('detected');
+        });
+      }
+    });
+
+    model.addEventListener('model-loaded', () => {
+      showToast('✅ Model 3D rangka berhasil dimuat!');
+    });
+
+    model.addEventListener('model-error', () => {
+      console.warn('GLB model load error, showing fallback SVG');
+      showToast('⚠️ File .glb belum ada — tampil model SVG');
+      this._showFallbackSVG();
+    });
+  },
+
+  // ── Fallback: native getUserMedia + SVG skeleton ─────────────────
+  async _startFallbackCamera() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal:'environment' }, width:{ideal:1280}, height:{ideal:720} }
+      });
+      const vid = document.createElement('video');
+      vid.id = 'arFallbackVideo';
+      vid.autoplay = vid.playsInline = vid.muted = true;
+      vid.srcObject = stream;
+      vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;';
+      document.getElementById('arSceneWrap').appendChild(vid);
+      await vid.play();
+      document.getElementById('arStatus').textContent = '📷 Kamera aktif — arahkan ke marker';
+      this._showFallbackSVG();
+      // Auto-simulate detection after 3-7 seconds
+      setTimeout(() => this._onMarkerFound(), 3000 + Math.random()*4000);
+    } catch(e) {
+      // No camera — show SVG only, start quiz immediately
+      document.getElementById('arStatus').textContent = '⚠️ Kamera tidak tersedia';
+      this._showFallbackSVG();
+      setTimeout(() => this._onMarkerFound(), 1200);
+    }
+  },
+
+  // ── Floating SVG fallback model ──────────────────────────────────
+  _showFallbackSVG() {
+    const existing = document.getElementById('arFallbackSvg');
+    if (existing) return;
+    const svg   = this.svgMap[this.misiId] || this.svgMap[1];
+    const wrap  = document.getElementById('arSceneWrap');
+    const div   = document.createElement('div');
+    div.id = 'arFallbackSvg';
+    div.style.cssText = [
+      'position:absolute','top:50%','left:50%',
+      'transform:translate(-50%,-62%)',
+      'pointer-events:none','z-index:8',
+      'filter:drop-shadow(0 0 18px rgba(240,180,41,.5))',
+      'animation:arFloat 3s ease-in-out infinite',
+    ].join(';');
+    div.innerHTML = `<svg width="160" height="220" viewBox="0 0 160 220">${svg}</svg>`;
+    wrap.appendChild(div);
+  },
+
+  // ── Marker detected ──────────────────────────────────────────────
+  _onMarkerFound() {
+    if (this.detected) return;
+    this.detected = true;
+
+    // Flash
+    const flash = document.getElementById('arFlash');
+    flash.classList.remove('flash');
+    void flash.offsetWidth;
+    flash.classList.add('flash');
+
+    // Green corners
+    ['arC1','arC2','arC3','arC4'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('detected');
+    });
+
+    document.getElementById('arStatus').textContent = '✅ Marker terdeteksi!';
+    document.getElementById('arStatus').className   = 'ar-status detected';
+    document.getElementById('arMarkerInfo').style.display = 'none';
+
+    this._showFallbackSVG(); // show SVG if not already (for MindAR mode)
+    showToast('🦴 Marker terdeteksi! Kuis dimulai...');
+    setTimeout(() => this._startQuiz(), 1000);
+  },
+
+  // ── Skip scan, go directly to quiz ──────────────────────────────
+  skipScan() {
+    document.getElementById('arPerm').style.display        = 'none';
+    document.getElementById('arMarkerInfo').style.display  = 'none';
+    document.getElementById('arModelStatus').style.display = 'none';
+    this._showFallbackSVG();
+    this._startQuiz();
+  },
+
+  // ── Start AR quiz ────────────────────────────────────────────────
+  _startQuiz() {
+    if (this.quizStarted) return;
+    this.quizStarted = true;
+    document.getElementById('arMarkerInfo').style.display = 'none';
+    this._showQuestion();
+  },
+
+  // ── Show one question ────────────────────────────────────────────
+  _showQuestion() {
+    const quiz = document.getElementById('arQuiz');
+    quiz.classList.add('show');
+
+    const idx   = this.qIdx;
+    const total = this.soalList.length;
+
+    if (idx >= total) { this._finishQuiz(); return; }
+
+    const soal = this.soalList[idx];
+
+    // Dots
+    const dotsEl = document.getElementById('arQDots');
+    dotsEl.innerHTML = this.soalList.map((_,i) => {
+      const cls = i < idx ? (this.answers[i] === 'correct' ? 'ar-q-dot c' : 'ar-q-dot w')
+                          : i === idx ? 'ar-q-dot a' : 'ar-q-dot';
+      return `<div class="${cls}"></div>`;
+    }).join('');
+
+    // Question text
+    document.getElementById('arQText').textContent = `Soal ${idx+1}/${total}: ${soal.q}`;
+
+    // Options
+    const labels = ['A','B','C','D'];
+    document.getElementById('arQOpts').innerHTML = soal.opts.map((opt,i) =>
+      `<button class="ar-opt" onclick="ARSystem._answer(${i})">
+         <span class="ar-opt-lbl">${labels[i]}</span><span>${opt}</span>
+       </button>`
+    ).join('');
+
+    // Timer bar
+    this.timerLeft = this.timerSecs;
+    this._updateTimerBar(this.timerSecs, this.timerSecs);
+    clearInterval(this.timerTick);
+    this.timerTick = setInterval(() => {
+      this.timerLeft--;
+      this._updateTimerBar(this.timerLeft, this.timerSecs);
+      if (this.timerLeft <= 0) {
+        clearInterval(this.timerTick);
+        this.answers.push('timeout');
+        this.qIdx++;
+        // Reveal correct answer briefly
+        const btns = document.querySelectorAll('.ar-opt');
+        const soalNow = this.soalList[idx];
+        if (btns[soalNow.ans]) btns[soalNow.ans].classList.add('ar-c');
+        btns.forEach(b => b.disabled = true);
+        showToast('⏰ Waktu habis!');
+        setTimeout(() => this._showQuestion(), 900);
+      }
+    }, 1000);
+  },
+
+  _updateTimerBar(t, total) {
+    const bar = document.getElementById('arTimerBar');
+    if (!bar) return;
+    const pct = (t / total) * 100;
+    bar.style.width = pct + '%';
+    bar.className = 'ar-timer-bar' + (t <= 4 ? ' danger' : t <= 8 ? ' warn' : '');
+  },
+
+  // ── Answer a question ────────────────────────────────────────────
+  _answer(chosen) {
+    clearInterval(this.timerTick);
+    const soal = this.soalList[this.qIdx];
+    const ok   = chosen === soal.ans;
+
+    const btns = document.querySelectorAll('.ar-opt');
+    btns.forEach(b => b.disabled = true);
+    btns[soal.ans].classList.add('ar-c');
+    if (!ok) btns[chosen].classList.add('ar-w');
+
+    // Flash model
+    const svg = document.getElementById('arFallbackSvg');
+    if (svg) {
+      svg.style.filter = ok
+        ? 'drop-shadow(0 0 22px rgba(74,191,74,.9))'
+        : 'drop-shadow(0 0 22px rgba(191,74,74,.6))';
+      setTimeout(() => {
+        svg.style.filter = 'drop-shadow(0 0 18px rgba(240,180,41,.5))';
+      }, 600);
+    }
+
+    this.answers.push(ok ? 'correct' : 'wrong');
+    this.qIdx++;
+    setTimeout(() => this._showQuestion(), 850);
+  },
+
+  // ── Finish quiz ──────────────────────────────────────────────────
+  _finishQuiz() {
+    clearInterval(this.timerTick);
+    const correct = this.answers.filter(a => a === 'correct').length;
+    const total   = this.soalList.length;
+    const score   = Math.round((correct / total) * 100);
+
+    const res = {
+      correct, total, score,
+      misiId:    this.misiId,
+      soalKey:   this.soalKey,
+      misiTitle: this.misiTitle,
+    };
+    this.close();
+    setTimeout(() => showARResult(res), 350);
+  },
+
+  // ── Close AR screen ──────────────────────────────────────────────
+  close() {
+    clearInterval(this.timerTick);
+
+    // Stop A-Frame scene
+    const scene = document.getElementById('arAScene');
+    if (scene) {
+      try { scene.systems['mindar-image-system'] && scene.systems['mindar-image-system'].stop(); } catch(e){}
+      scene.parentNode && scene.parentNode.removeChild(scene);
+    }
+
+    // Stop fallback video
+    const vid = document.getElementById('arFallbackVideo');
+    if (vid && vid.srcObject) {
+      vid.srcObject.getTracks().forEach(t => t.stop());
+      vid.srcObject = null;
+    }
+
+    // Clear wrap
+    document.getElementById('arSceneWrap').innerHTML = '';
+
+    // Hide screen
+    document.getElementById('screen-ar').style.display = 'none';
+    document.getElementById('arQuiz').classList.remove('show');
+  },
+};
+
+// ── Show AR result (shared with Tahap 4 flow) ──────────────────────
+function showARResult(res) {
+  const { correct, total, score, misiId, soalKey, misiTitle } = res;
+  const passed = score >= PASSING_SCORE;
+  const grade  = score >= 90 ? 'A ⭐⭐⭐' : score >= 80 ? 'B ⭐⭐' : score >= 70 ? 'C ⭐' : 'D';
+  const color  = score >= 90 ? '#f0c040' : score >= 80 ? '#6abf5e' : score >= 70 ? '#60a0e0' : '#df7a7a';
+  const msg    = passed ? 'Kuis AR selesai! Hebat sekali! 🎉' : 'Belum lulus. Coba lagi ya!';
+  const circ   = 2 * Math.PI * 54;
+
+  markCompleted(misiId === null ? 'pt' : misiId, score);
+  refreshPeta();
+
+  document.getElementById('hasilContent').innerHTML = `
+    <div class="result-hero">
+      <div class="result-trophy">${passed ? '🏆' : '📖'}</div>
+      <div style="font-size:.8rem;color:rgba(240,180,41,.7);font-weight:700;margin:4px 0">
+        📷 Kuis AR · ${misiTitle}
+      </div>
+      <div style="position:relative;margin:8px 0">
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="54" fill="none" stroke="rgba(200,160,110,.15)" stroke-width="8"/>
+          <circle cx="70" cy="70" r="54" fill="none" stroke="${color}"
+            stroke-width="8" stroke-linecap="round"
+            stroke-dasharray="${circ}"
+            stroke-dashoffset="${circ*(1-score/100)}"
+            transform="rotate(-90 70 70)"
+            style="transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)"/>
+        </svg>
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+          <div style="font-family:Georgia,serif;font-size:2.2rem;color:var(--gold)">${score}</div>
+          <div style="font-size:.65rem;font-weight:700;color:var(--cream-dark);opacity:.7;letter-spacing:.1em">NILAI</div>
+        </div>
+      </div>
+      <div style="font-family:Georgia,serif;font-size:1.35rem;color:${color}">Nilai ${grade}</div>
+      <div style="font-size:.88rem;color:var(--cream-dark);text-align:center;opacity:.85">${msg}</div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-val" style="color:#4abf4a">${correct}</div><div class="stat-lbl">✅ BENAR</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#bf4a4a">${total-correct}</div><div class="stat-lbl">❌ SALAH</div></div>
+      <div class="stat-box"><div class="stat-val">${total}</div><div class="stat-lbl">❓ SOAL</div></div>
+    </div>
+    <div style="margin:12px 16px;display:flex;flex-direction:column;gap:10px">
+      ${!passed ? `<button class="btn btn-primary" style="width:100%"
+          onclick="ARSystem.open(${misiId},'${soalKey}','${misiTitle}')">
+          🔄 Coba AR Lagi</button>` : ''}
+      <button class="btn btn-secondary" style="width:100%" onclick="goTo('screen-peta')">← Kembali ke Peta</button>
+    </div>
+    <div style="height:16px"></div>`;
+
+  goTo('screen-hasil');
+}
+
+// ── Entry: open AR from tab ────────────────────────────────────────
+function openARKuis(misiId, soalKey, misiTitle) {
+  ARSystem.open(misiId, soalKey, misiTitle);
+}
+
+// ── Inject marker guide card into video tab ────────────────────────
+function injectMarkerGuide(misiId) {
+  const cfg        = ARSystem.config[misiId];
+  if (!cfg) return;
+  const videoPage  = document.getElementById('page' + misiId + '_video');
+  if (!videoPage)  return;
+  const existing   = document.getElementById('markerGuide' + misiId);
+  if (existing)    return;
+
+  const div = document.createElement('div');
+  div.id    = 'markerGuide' + misiId;
+  div.className = 'marker-card';
+  div.innerHTML = `
+    <div class="marker-card-header">🖨️ Marker AR — ${cfg.markerLabel}</div>
+    <div style="padding:14px;display:flex;flex-direction:column;gap:10px">
+
+      <div style="display:flex;align-items:flex-start;gap:12px">
+        <div style="width:64px;height:64px;border-radius:8px;background:rgba(255,255,255,.06);
+          border:2px solid rgba(200,160,110,.3);display:flex;align-items:center;
+          justify-content:center;font-size:2.4rem;flex-shrink:0">${cfg.markerEmoji}</div>
+        <div>
+          <div style="font-size:.82rem;font-weight:700;color:var(--gold);margin-bottom:4px">
+            ${cfg.markerLabel}
+          </div>
+          <div style="font-size:.75rem;color:var(--cream-dark);opacity:.8;line-height:1.5">
+            ${cfg.markerHint}
+          </div>
+        </div>
+      </div>
+
+      <div style="background:rgba(0,0,0,.25);border:1px solid rgba(200,160,110,.15);
+        border-radius:8px;padding:10px 12px">
+        <div style="font-size:.72rem;font-weight:700;color:var(--gold);margin-bottom:8px;
+          letter-spacing:.06em">📋 PANDUAN MARKER & MODEL 3D</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          ${[
+            ['1','Siapkan gambar rangka untuk misi ini (JPG/PNG berkualitas tinggi)'],
+            ['2','Upload gambar ke <strong style="color:var(--gold)">mind-ar compiler</strong>: hiukim.github.io/mind-ar-js-doc/tools/compile'],
+            ['3','Download file <code style="background:rgba(240,180,41,.1);padding:1px 5px;border-radius:3px;font-size:.8em">.mind</code> hasil compile'],
+            ['4','Letakkan di: <code style="background:rgba(240,180,41,.1);padding:1px 5px;border-radius:3px;font-size:.8em">${cfg.mindFile}</code>'],
+            ['5','Letakkan file .glb di: <code style="background:rgba(240,180,41,.1);padding:1px 5px;border-radius:3px;font-size:.8em">${cfg.glbFile}</code>'],
+            ['6','Cetak gambar marker, scan dengan kamera → model 3D muncul!'],
+          ].map(([n,t]) => `
+            <div style="display:flex;gap:8px;font-size:.74rem;color:var(--cream-dark)">
+              <span style="min-width:18px;height:18px;border-radius:50%;background:rgba(240,180,41,.15);
+                border:1px solid rgba(240,180,41,.3);display:flex;align-items:center;
+                justify-content:center;font-size:.7rem;color:var(--gold);flex-shrink:0">${n}</span>
+              <span style="line-height:1.5">${t}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%;font-size:.88rem"
+        onclick="ARSystem.open(${misiId},'${ARSystem.soalKey || Object.keys(ARSystem.config).indexOf(String(misiId))>=0 ? ['pretest','misi2','misi3','misi4','misi5'][misiId-1] : 'pretest'}','${cfg.markerLabel}')">
+        📷 Buka Kuis AR Sekarang
+      </button>
+    </div>
+  `;
+
+  // Insert after video placeholder
+  const komentarSection = videoPage.querySelector('.komentar-wrap');
+  if (komentarSection) {
+    videoPage.insertBefore(div, komentarSection);
+  } else {
+    videoPage.appendChild(div);
+  }
+}
+
+// ── Wire AR open button in video tab ──────────────────────────────
+const __origSwitchTab = switchTab;
+switchTab = function(misiId, tab) {
+  __origSwitchTab(misiId, tab);
+  if (tab === 'video') setTimeout(() => injectMarkerGuide(misiId), 50);
+};
+
+// Also patch Kuis AR tab button
+const __origRenderMateri2 = renderMateriScreen;
+renderMateriScreen = function(misiId) {
+  __origRenderMateri2(misiId);
+  const keysMap = {1:'pretest',2:'misi2',3:'misi3',4:'misi4',5:'misi5'};
+  const soalKey = keysMap[misiId];
+  const cfg     = ARSystem.config[misiId];
+  const label   = cfg ? cfg.markerLabel : 'Misi ' + misiId;
+  const tabKuis = document.getElementById('tab' + misiId + '_kuis');
+  if (tabKuis) {
+    tabKuis.onclick = () => ARSystem.open(misiId, soalKey, label);
+  }
+};
+</script>
